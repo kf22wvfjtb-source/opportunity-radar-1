@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="zh" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings Redesign Preview — Opportunity Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ══════════════════════════════════════════════
+     Design Tokens — matching product's index.css
+     ══════════════════════════════════════════════ */
+  :root {
+    --bg: #fafafa;
+    --fg: #171717;
+    --card: #ffffff;
+    --card-fg: #171717;
+    --muted: #f5f5f5;
+    --muted-fg: #737373;
+    --border: #e5e5e5;
+    --input-border: #e5e5e5;
+    --primary: #171717;
+    --primary-fg: #fafafa;
+    --secondary: #f5f5f5;
+    --secondary-fg: #171717;
+    --destructive: #dc2626;
+    --destructive-light: rgba(220, 38, 38, 0.08);
+    --destructive-border: rgba(220, 38, 38, 0.2);
+    --success: #22c55e;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  .dark {
+    --bg: #1a1a1a;
+    --fg: #fafafa;
+    --card: #262626;
+    --card-fg: #fafafa;
+    --muted: #333333;
+    --muted-fg: #a3a3a3;
+    --border: rgba(255,255,255,0.1);
+    --input-border: rgba(255,255,255,0.15);
+    --primary: #e5e5e5;
+    --primary-fg: #171717;
+    --secondary: #333333;
+    --secondary-fg: #fafafa;
+    --destructive: #ef4444;
+    --destructive-light: rgba(239, 68, 68, 0.1);
+    --destructive-border: rgba(239, 68, 68, 0.25);
+    --success: #4ade80;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+  }
+
+  /* ── Accent colors (semantic, not primary) ── */
+  :root {
+    --accent-indigo: #6366f1;
+    --accent-purple: #a855f7;
+    --accent-amber: #f59e0b;
+    --accent-orange: #f97316;
+    --accent-emerald: #10b981;
+  }
+
+  /* ══════════════════════════════════════════════
+     Base Reset
+     ══════════════════════════════════════════════ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  /* ══════════════════════════════════════════════
+     Theme Toggle (top-right corner)
+     ══════════════════════════════════════════════ */
+  .theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 100;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    color: var(--muted-fg);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .theme-toggle:hover { color: var(--fg); border-color: var(--muted-fg); }
+
+  /* ══════════════════════════════════════════════
+     Page Container
+     ══════════════════════════════════════════════ */
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px;
+  }
+
+  .page-header { margin-bottom: 24px; }
+  .page-title { font-size: 24px; font-weight: 700; }
+  .page-subtitle { font-size: 14px; color: var(--muted-fg); margin-top: 4px; }
+
+  /* ══════════════════════════════════════════════
+     Layout: Sidebar Tabs + Content
+     ══════════════════════════════════════════════ */
+  .settings-layout {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+  }
+
+  /* ── Sidebar Nav ── */
+  .settings-nav {
+    width: 200px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 24px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--muted-fg);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+  }
+  .nav-item:hover {
+    background: var(--muted);
+    color: var(--fg);
+  }
+  .nav-item.active {
+    background: var(--muted);
+    color: var(--fg);
+  }
+  .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  /* ── Content Area ── */
+  .settings-content { flex: 1; min-width: 0; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ══════════════════════════════════════════════
+     Card
+     ══════════════════════════════════════════════ */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .card-header svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  /* ══════════════════════════════════════════════
+     Form Elements
+     ══════════════════════════════════════════════ */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fg);
+    margin-bottom: 6px;
+  }
+  .form-hint {
+    font-size: 12px;
+    color: var(--muted-fg);
+    margin-top: 4px;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  textarea {
+    width: 100%;
+    padding: 9px 12px;
+    background: var(--bg);
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-sm);
+    color: var(--fg);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--muted-fg);
+  }
+  input:disabled, textarea:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+
+  /* Select */
+  .select-wrapper {
+    position: relative;
+    width: 200px;
+  }
+  .select-wrapper select {
+    width: 100%;
+    padding: 9px 36px 9px 12px;
+    background: var(--bg);
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-sm);
+    color: var(--fg);
+    font-size: 14px;
+    font-family: inherit;
+    appearance: none;
+    cursor: pointer;
+    outline: none;
+  }
+  .select-wrapper::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid var(--muted-fg);
+    pointer-events: none;
+  }
+
+  /* ══════════════════════════════════════════════
+     Buttons
+     ══════════════════════════════════════════════ */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn svg { width: 16px; height: 16px; }
+
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-fg);
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--fg);
+  }
+  .btn-outline:hover { background: var(--muted); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted-fg);
+    padding: 6px 12px;
+  }
+  .btn-ghost:hover { color: var(--fg); background: var(--muted); }
+
+  .btn-destructive-outline {
+    background: transparent;
+    border: 1px solid var(--destructive-border);
+    color: var(--destructive);
+  }
+  .btn-destructive-outline:hover {
+    background: var(--destructive-light);
+  }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  /* Saved feedback */
+  .saved-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--success);
+  }
+
+  /* ══════════════════════════════════════════════
+     Switch Toggle
+     ══════════════════════════════════════════════ */
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+  .switch-track {
+    position: absolute;
+    inset: 0;
+    background: var(--muted);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .switch-track::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .switch input:checked + .switch-track {
+    background: var(--primary);
+  }
+  .switch input:checked + .switch-track::after {
+    transform: translateX(20px);
+  }
+  .switch input:disabled + .switch-track {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* ══════════════════════════════════════════════
+     Badge
+     ══════════════════════════════════════════════ */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 999px;
+    background: var(--muted);
+    color: var(--muted-fg);
+  }
+  .badge-amber {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+  }
+
+  /* ══════════════════════════════════════════════
+     Separator
+     ══════════════════════════════════════════════ */
+  .separator {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+    border: none;
+  }
+
+  /* ══════════════════════════════════════════════
+     Collapsible Section
+     ══════════════════════════════════════════════ */
+  .collapsible-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--fg);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+  }
+  .collapsible-trigger svg { transition: transform 0.2s; }
+  .collapsible-trigger.open svg:first-child { transform: rotate(90deg); }
+
+  .collapsible-content {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.3s ease, opacity 0.2s ease, margin 0.3s ease;
+    margin-top: 0;
+  }
+  .collapsible-content.open {
+    max-height: 1000px;
+    opacity: 1;
+    margin-top: 16px;
+  }
+
+  /* ══════════════════════════════════════════════
+     Password Expandable Section
+     ══════════════════════════════════════════════ */
+  .password-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--fg);
+  }
+  .password-trigger-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .password-trigger-left .title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .password-trigger-left .desc {
+    font-size: 13px;
+    color: var(--muted-fg);
+    margin-top: 2px;
+  }
+  .password-trigger-chevron {
+    width: 20px;
+    height: 20px;
+    color: var(--muted-fg);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .password-trigger.open .password-trigger-chevron {
+    transform: rotate(180deg);
+  }
+
+  .password-content {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.3s ease, opacity 0.2s ease, margin 0.3s ease;
+    margin-top: 0;
+  }
+  .password-content.open {
+    max-height: 400px;
+    opacity: 1;
+    margin-top: 20px;
+  }
+
+  /* ══════════════════════════════════════════════
+     Avatar
+     ══════════════════════════════════════════════ */
+  .avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .avatar-info { font-size: 14px; }
+  .avatar-name { font-weight: 600; }
+  .avatar-email { font-size: 13px; color: var(--muted-fg); }
+
+  /* (danger zone removed — delete account is now a subtle link) */
+
+  /* ══════════════════════════════════════════════
+     Notification Row
+     ══════════════════════════════════════════════ */
+  .notification-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+  }
+  .notification-info { flex: 1; }
+  .notification-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .notification-desc {
+    font-size: 13px;
+    color: var(--muted-fg);
+    margin-top: 3px;
+  }
+
+  /* Disabled/coming-soon row */
+  .notification-row.disabled { opacity: 0.5; }
+
+  /* ══════════════════════════════════════════════
+     AI Summary Block
+     ══════════════════════════════════════════════ */
+  .ai-summary-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--fg);
+    white-space: pre-line;
+  }
+  .ai-summary-meta {
+    font-size: 12px;
+    color: var(--muted-fg);
+    margin-top: 10px;
+  }
+
+  /* ══════════════════════════════════════════════
+     Facts List
+     ══════════════════════════════════════════════ */
+  .facts-list {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .fact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    gap: 12px;
+    transition: background 0.1s;
+  }
+  .fact-row:not(:last-child) { border-bottom: 1px solid var(--border); }
+  .fact-row:hover { background: var(--muted); }
+  .fact-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .fact-bullet {
+    color: var(--muted-fg);
+    font-size: 8px;
+    flex-shrink: 0;
+  }
+  .fact-text { font-size: 14px; }
+  .fact-category {
+    font-size: 11px;
+    color: var(--muted-fg);
+    background: var(--muted);
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .fact-delete {
+    background: none;
+    border: none;
+    color: var(--muted-fg);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .fact-row:hover .fact-delete { opacity: 1; }
+  .fact-delete:hover { color: var(--destructive); background: var(--destructive-light); }
+  .fact-delete svg { width: 14px; height: 14px; }
+
+  .fact-add {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .fact-add input { flex: 1; }
+
+  /* (schedule card removed — not an actual feature) */
+
+  /* ══════════════════════════════════════════════
+     Footer Info
+     ══════════════════════════════════════════════ */
+  .info-footer {
+    font-size: 13px;
+    color: var(--muted-fg);
+    margin-top: 8px;
+    padding: 0 4px;
+  }
+
+  /* ══════════════════════════════════════════════
+     Responsive
+     ══════════════════════════════════════════════ */
+  @media (max-width: 680px) {
+    .settings-layout { flex-direction: column; gap: 16px; }
+    .settings-nav { width: 100%; position: static; display: flex; flex-direction: row; gap: 4px; overflow-x: auto; }
+    .form-grid { grid-template-columns: 1fr; }
+    .select-wrapper { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Theme Toggle -->
+<button class="theme-toggle" onclick="toggleTheme()">
+  <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px">
+    <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+  </svg>
+  <span id="theme-label">Light</span>
+</button>
+
+<div class="page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">Settings</h1>
+    <p class="page-subtitle">管理你的账户、个性化偏好和通知设置</p>
+  </div>
+
+  <div class="settings-layout">
+    <!-- ══════════ Sidebar Navigation ══════════ -->
+    <nav class="settings-nav">
+      <button class="nav-item active" onclick="switchTab('account', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        账户
+      </button>
+      <button class="nav-item" onclick="switchTab('personalization', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a8 8 0 0 0-8 8c0 2.5 1 4.8 2.6 6.4L12 22l5.4-5.6C19 14.8 20 12.5 20 10a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/>
+        </svg>
+        个性化
+      </button>
+      <button class="nav-item" onclick="switchTab('notifications', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>
+        </svg>
+        通知
+      </button>
+    </nav>
+
+    <!-- ══════════ Content Area ══════════ -->
+    <div class="settings-content">
+
+      <!-- ══════════════════════════════════════
+           TAB 1: ACCOUNT
+           ══════════════════════════════════════ -->
+      <div id="tab-account" class="tab-panel active">
+
+        <!-- Profile Card -->
+        <div class="card">
+          <div class="card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-indigo)">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span class="card-title">个人信息</span>
+          </div>
+
+          <!-- Avatar row -->
+          <div class="avatar-section">
+            <div class="avatar">SP</div>
+            <div class="avatar-info">
+              <div class="avatar-name">Song Ping</div>
+              <div class="avatar-email">song@example.com</div>
+            </div>
+          </div>
+
+          <!-- Form fields -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">邮箱</label>
+              <input type="email" value="song@example.com" disabled>
+            </div>
+            <div class="form-group">
+              <label class="form-label">显示名称</label>
+              <input type="text" value="Song Ping" placeholder="你的名字">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">语言偏好</label>
+            <p class="form-hint" style="margin-bottom:8px">影响分析报告和 AI 输出的语言</p>
+            <div class="select-wrapper">
+              <select>
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:12px; margin-top:4px">
+            <button class="btn btn-primary">保存更改</button>
+            <span class="saved-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>
+              已保存
+            </span>
+          </div>
+        </div>
+
+        <!-- Security / Password Card (Collapsed by default) -->
+        <div class="card">
+          <button class="password-trigger" id="pw-trigger" onclick="togglePassword()">
+            <div class="password-trigger-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent-orange)">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+              </svg>
+              <div>
+                <div class="title">修改密码</div>
+                <div class="desc">更新你的账户密码以确保安全</div>
+              </div>
+            </div>
+            <svg class="password-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <div class="password-content" id="pw-content">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">当前密码</label>
+                <input type="password" placeholder="输入当前密码">
+              </div>
+              <div class="form-group">
+                <label class="form-label">新密码</label>
+                <input type="password" placeholder="输入新密码">
+              </div>
+            </div>
+            <p class="form-hint" style="margin-bottom: 16px">密码至少 8 位，需包含字母和数字</p>
+            <button class="btn btn-outline">更新密码</button>
+          </div>
+        </div>
+
+        <!-- Delete account — low-key link at the bottom -->
+        <div style="margin-top:8px; padding: 0 4px;">
+          <button class="btn btn-ghost btn-sm" id="delete-link" style="color:var(--muted-fg); font-size:13px; padding:4px 0;" onclick="document.getElementById('delete-confirm').style.display = document.getElementById('delete-confirm').style.display === 'none' ? 'flex' : 'none'">删除账户</button>
+          <div id="delete-confirm" style="display:none; align-items:center; gap:10px; margin-top:8px;">
+            <input type="password" placeholder="输入密码确认" style="max-width:220px; font-size:13px; padding:7px 10px;">
+            <button class="btn btn-sm" style="background:var(--destructive); color:white; font-size:13px;">确认删除</button>
+            <button class="btn btn-ghost btn-sm" style="font-size:13px;" onclick="document.getElementById('delete-confirm').style.display='none'">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           TAB 2: PERSONALIZATION
+           ══════════════════════════════════════ -->
+      <div id="tab-personalization" class="tab-panel">
+
+        <!-- AI Understanding Card -->
+        <div class="card">
+          <div class="card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-purple)">
+              <path d="M12 2a8 8 0 0 0-8 8c0 2.5 1 4.8 2.6 6.4L12 22l5.4-5.6C19 14.8 20 12.5 20 10a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span class="card-title">AI 对你的理解</span>
+            <div style="flex:1"></div>
+            <button class="btn btn-ghost btn-sm">编辑</button>
+            <button class="btn btn-ghost btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px">
+                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0118.8-4.3M22 12.5a10 10 0 01-18.8 4.3"/>
+              </svg>
+              重新生成
+            </button>
+          </div>
+
+          <div class="ai-summary-block">你是一位全栈开发者，拥有 5 年以上经验，专注于 React/TypeScript 前端和 Python 后端开发。你对 SaaS 和开发者工具领域特别感兴趣，偏好低竞争的细分市场。你有独立开发和 bootstrapping 的经验，倾向于选择技术可行性高、可以快速 MVP 验证的机会。</div>
+          <p class="ai-summary-meta">基于 12 条记忆 · 2 小时前更新</p>
+        </div>
+
+        <!-- Your Notes Card -->
+        <div class="card">
+          <div class="card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-indigo)">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span class="card-title">自我描述</span>
+          </div>
+
+          <p class="form-hint" style="margin-bottom:10px">补充 AI 可能不了解的信息，帮助个性化推荐更精准</p>
+          <textarea placeholder="描述你的技能、兴趣和你正在寻找的机会类型...&#10;例如：我是一个擅长 React 和 Python 的独立开发者，想找 B2B SaaS 方向的机会，预算有限，更倾向 bootstrapping。">我是一位有 5 年经验的全栈工程师，目前在探索独立开发方向。对 AI 工具和开发者基础设施特别感兴趣。</textarea>
+          <div style="display:flex; align-items:center; gap:12px; margin-top:12px">
+            <button class="btn btn-primary">保存</button>
+          </div>
+        </div>
+
+        <!-- AI Memory (Collapsible) -->
+        <div class="card">
+          <button class="collapsible-trigger" id="memory-trigger" onclick="toggleMemory()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:var(--muted-fg)">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;color:var(--accent-amber)">
+              <path d="M9 18h6"/><path d="M10 22h4"/>
+              <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0018 8 6 6 0 006 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 019 14"/>
+            </svg>
+            <span>AI 记忆</span>
+            <span class="badge" style="margin-left:4px">8 条</span>
+            <div style="flex:1"></div>
+            <button class="btn btn-ghost btn-sm" style="color:var(--muted-fg);font-size:12px" onclick="event.stopPropagation()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+              全部清除
+            </button>
+          </button>
+
+          <div class="collapsible-content" id="memory-content">
+            <div class="facts-list">
+              <div class="fact-row">
+                <div class="fact-left">
+                  <span class="fact-bullet">●</span>
+                  <span class="fact-text">精通 React 和 TypeScript</span>
+                  <span class="fact-category">技能</span>
+                </div>
+                <button class="fact-delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+              </div>
+              <div class="fact-row">
+                <div class="fact-left">
+                  <span class="fact-bullet">●</span>
+                  <span class="fact-text">对 B2B SaaS 领域感兴趣</span>
+                  <span class="fact-category">兴趣</span>
+                </div>
+                <button class="fact-delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+              </div>
+              <div class="fact-row">
+                <div class="fact-left">
+                  <span class="fact-bullet">●</span>
+                  <span class="fact-text">偏好 bootstrapped 而非 VC 融资</span>
+                  <span class="fact-category">偏好</span>
+                </div>
+                <button class="fact-delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+              </div>
+              <div class="fact-row">
+                <div class="fact-left">
+                  <span class="fact-bullet">●</span>
+                  <span class="fact-text">有独立开发和个人项目经验</span>
+                  <span class="fact-category">技能</span>
+                </div>
+                <button class="fact-delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+              </div>
+              <div class="fact-row">
+                <div class="fact-left">
+                  <span class="fact-bullet">●</span>
+                  <span class="fact-text">对 AI 工具和开发者基础设施感兴趣</span>
+                  <span class="fact-category">兴趣</span>
+                </div>
+                <button class="fact-delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+              </div>
+              <div class="fact-row">
+                <div class="fact-left">
+                  <span class="fact-bullet">●</span>
+                  <span class="fact-text">Python 后端开发经验 5 年+</span>
+                  <span class="fact-category">技能</span>
+                </div>
+                <button class="fact-delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+              </div>
+              <div class="fact-row">
+                <div class="fact-left">
+                  <span class="fact-bullet">●</span>
+                  <span class="fact-text">偏好低竞争的细分市场</span>
+                  <span class="fact-category">偏好</span>
+                </div>
+                <button class="fact-delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+              </div>
+              <div class="fact-row">
+                <div class="fact-left">
+                  <span class="fact-bullet">●</span>
+                  <span class="fact-text">倾向快速 MVP 验证</span>
+                  <span class="fact-category">偏好</span>
+                </div>
+                <button class="fact-delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+              </div>
+            </div>
+            <div class="fact-add">
+              <input type="text" placeholder="添加一条新的记忆...">
+              <button class="btn btn-outline" style="padding:9px 12px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           TAB 3: NOTIFICATIONS
+           ══════════════════════════════════════ -->
+      <div id="tab-notifications" class="tab-panel">
+
+        <!-- Delivery Card -->
+        <div class="card">
+          <div class="card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-amber)">
+              <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>
+            </svg>
+            <span class="card-title">通知偏好</span>
+          </div>
+          <p class="form-hint" style="margin-top:-12px;margin-bottom:20px">选择你希望收到新机会通知的方式</p>
+
+          <!-- Email Notifications (disabled) -->
+          <div class="notification-row disabled">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--muted-fg);margin-top:2px;flex-shrink:0">
+              <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-8.97 5.7a1.94 1.94 0 01-2.06 0L2 7"/>
+            </svg>
+            <div class="notification-info">
+              <div class="notification-title">
+                邮件通知
+                <span class="badge">即将推出</span>
+              </div>
+              <p class="notification-desc">每天早上 7:00 通过邮件接收你的每日机会简报</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" disabled>
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <hr class="separator">
+
+          <!-- Login Popup -->
+          <div class="notification-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent-amber);margin-top:2px;flex-shrink:0">
+              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+            </svg>
+            <div class="notification-info">
+              <div class="notification-title">登录弹窗</div>
+              <p class="notification-desc">登录时弹窗展示最新的每日简报</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked>
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <p class="info-footer">报告每晚自动生成，并根据你的偏好送达。</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tab switching
+  function switchTab(tabId, trigger) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    trigger.classList.add('active');
+  }
+
+  // Password toggle
+  function togglePassword() {
+    const trigger = document.getElementById('pw-trigger');
+    const content = document.getElementById('pw-content');
+    trigger.classList.toggle('open');
+    content.classList.toggle('open');
+  }
+
+  // Memory toggle
+  function toggleMemory() {
+    const trigger = document.getElementById('memory-trigger');
+    const content = document.getElementById('memory-content');
+    trigger.classList.toggle('open');
+    content.classList.toggle('open');
+  }
+
+  // Theme toggle
+  function toggleTheme() {
+    document.documentElement.classList.toggle('dark');
+    const isDark = document.documentElement.classList.contains('dark');
+    document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+  }
+</script>
+</body>
+</html>

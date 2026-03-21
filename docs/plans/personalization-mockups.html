@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personalization Page - Design Concepts</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    background: #09090b;
+    color: #fafafa;
+    min-height: 100vh;
+  }
+
+  /* Tab Switcher */
+  .concept-switcher {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(9,9,11,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #27272a;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .concept-switcher h2 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #71717a;
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+
+  .concept-tab {
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 1px solid #27272a;
+    background: transparent;
+    color: #a1a1aa;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .concept-tab:hover { border-color: #3f3f46; color: #d4d4d8; }
+  .concept-tab.active { background: #18181b; border-color: #f59e0b; color: #f59e0b; }
+
+  .concept-panel { display: none; }
+  .concept-panel.active { display: block; }
+
+  /* ============================================ */
+  /* CONCEPT A: AI Assistant Dialog Feel          */
+  /* ============================================ */
+  .concept-a {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 48px 32px;
+  }
+
+  .ai-greeting {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .ai-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .ai-bubble {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    padding: 20px 24px;
+    max-width: 600px;
+  }
+
+  .ai-bubble p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #d4d4d8;
+  }
+
+  .ai-bubble .highlight {
+    color: #fbbf24;
+    font-weight: 500;
+  }
+
+  /* Memory Cards */
+  .memory-section {
+    margin-bottom: 40px;
+  }
+
+  .memory-section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .memory-section-header h3 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #71717a;
+  }
+
+  .memory-section-header .line {
+    flex: 1;
+    height: 1px;
+    background: #27272a;
+  }
+
+  .memory-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .memory-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid #27272a;
+    background: #18181b;
+    font-size: 14px;
+    color: #d4d4d8;
+    cursor: default;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .memory-chip:hover {
+    border-color: #3f3f46;
+    background: #1f1f23;
+  }
+
+  .memory-chip:hover .chip-delete {
+    opacity: 1;
+  }
+
+  .chip-icon {
+    font-size: 16px;
+  }
+
+  .chip-delete {
+    opacity: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #3f3f46;
+    color: #a1a1aa;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-left: 4px;
+  }
+
+  .chip-delete:hover { background: #ef4444; color: white; }
+
+  .chip-source {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: auto;
+  }
+
+  .chip-source.learned { background: #422006; color: #fbbf24; }
+  .chip-source.stated { background: #172554; color: #60a5fa; }
+  .chip-source.onboarding { background: #052e16; color: #4ade80; }
+
+  /* Add Memory Input */
+  .add-memory-area {
+    margin-top: 24px;
+    position: relative;
+  }
+
+  .add-memory-input {
+    width: 100%;
+    padding: 16px 20px;
+    padding-right: 80px;
+    border-radius: 14px;
+    border: 1px solid #27272a;
+    background: #18181b;
+    color: #fafafa;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .add-memory-input::placeholder { color: #52525b; }
+  .add-memory-input:focus { border-color: #f59e0b; }
+
+  .add-memory-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #f59e0b;
+    color: #000;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+
+  .add-memory-btn:hover { background: #fbbf24; }
+
+  /* Confidence Meter */
+  .confidence-section {
+    margin-top: 48px;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid #27272a;
+    background: linear-gradient(135deg, #18181b 0%, #1a1a2e 100%);
+  }
+
+  .confidence-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .confidence-header h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fafafa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .confidence-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #f59e0b;
+  }
+
+  .confidence-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: #27272a;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .confidence-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #f59e0b, #eab308);
+    width: 65%;
+    transition: width 1s ease;
+  }
+
+  .confidence-tip {
+    font-size: 13px;
+    color: #71717a;
+    line-height: 1.6;
+  }
+
+  .confidence-tip strong { color: #a1a1aa; }
+
+  /* ============================================ */
+  /* CONCEPT B: Data Visualization Dashboard      */
+  /* ============================================ */
+  .concept-b {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 32px;
+  }
+
+  .profile-hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .profile-avatar-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: conic-gradient(
+      #f59e0b 0deg 90deg,
+      #3b82f6 90deg 180deg,
+      #10b981 180deg 252deg,
+      #27272a 252deg 360deg
+    );
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    position: relative;
+  }
+
+  .profile-avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #09090b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+  }
+
+  .profile-hero h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .profile-hero p {
+    color: #71717a;
+    font-size: 14px;
+  }
+
+  /* Stat Cards Row */
+  .stat-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid #27272a;
+    background: #18181b;
+    text-align: center;
+  }
+
+  .stat-card .stat-number {
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    background: linear-gradient(135deg, #fafafa, #a1a1aa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat-card .stat-label {
+    font-size: 13px;
+    color: #71717a;
+  }
+
+  .stat-card.highlight {
+    border-color: #f59e0b33;
+    background: linear-gradient(135deg, #18181b, #1a1510);
+  }
+
+  .stat-card.highlight .stat-number {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Interest Radar Chart (Simulated) */
+  .interest-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .radar-card {
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid #27272a;
+    background: #18181b;
+  }
+
+  .radar-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Simulated radar chart with CSS */
+  .radar-visual {
+    width: 220px;
+    height: 220px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .radar-ring {
+    position: absolute;
+    border: 1px solid #27272a;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .radar-ring:nth-child(1) { width: 220px; height: 220px; }
+  .radar-ring:nth-child(2) { width: 160px; height: 160px; }
+  .radar-ring:nth-child(3) { width: 100px; height: 100px; }
+
+  .radar-polygon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 180px;
+    height: 180px;
+    transform: translate(-50%, -50%);
+    clip-path: polygon(50% 5%, 95% 30%, 85% 80%, 25% 90%, 10% 40%);
+    background: rgba(245, 158, 11, 0.15);
+    border: 2px solid rgba(245, 158, 11, 0.4);
+  }
+
+  .radar-label {
+    position: absolute;
+    font-size: 11px;
+    color: #a1a1aa;
+    white-space: nowrap;
+  }
+
+  .radar-label:nth-of-type(4) { top: -8px; left: 50%; transform: translateX(-50%); }
+  .radar-label:nth-of-type(5) { top: 25%; right: -12px; }
+  .radar-label:nth-of-type(6) { bottom: 5%; right: 0; }
+  .radar-label:nth-of-type(7) { bottom: 5%; left: 0; }
+  .radar-label:nth-of-type(8) { top: 25%; left: -12px; }
+
+  /* Preference Bars */
+  .pref-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .pref-bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pref-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+
+  .pref-bar-label span:first-child { color: #d4d4d8; }
+  .pref-bar-label span:last-child { color: #71717a; }
+
+  .pref-bar-bg {
+    height: 8px;
+    background: #27272a;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .pref-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+  }
+
+  .pref-bar-fill.amber { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .pref-bar-fill.blue { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+  .pref-bar-fill.green { background: linear-gradient(90deg, #10b981, #34d399); }
+  .pref-bar-fill.purple { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+  .pref-bar-fill.rose { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+
+  /* Timeline */
+  .timeline-card {
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid #27272a;
+    background: #18181b;
+  }
+
+  .timeline-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .timeline-events {
+    position: relative;
+    padding-left: 24px;
+  }
+
+  .timeline-events::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    bottom: 4px;
+    width: 2px;
+    background: #27272a;
+  }
+
+  .timeline-event {
+    position: relative;
+    margin-bottom: 24px;
+    padding-left: 16px;
+  }
+
+  .timeline-event:last-child { margin-bottom: 0; }
+
+  .timeline-dot {
+    position: absolute;
+    left: -24px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid;
+  }
+
+  .timeline-dot.amber { border-color: #f59e0b; background: #422006; }
+  .timeline-dot.green { border-color: #10b981; background: #052e16; }
+  .timeline-dot.blue { border-color: #3b82f6; background: #172554; }
+
+  .timeline-event .event-text {
+    font-size: 14px;
+    color: #d4d4d8;
+    margin-bottom: 4px;
+  }
+
+  .timeline-event .event-meta {
+    font-size: 12px;
+    color: #52525b;
+  }
+
+  /* ============================================ */
+  /* CONCEPT C: Notion Knowledge Base              */
+  /* ============================================ */
+  .concept-c {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 32px;
+  }
+
+  .kb-header {
+    margin-bottom: 40px;
+  }
+
+  .kb-header h2 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .kb-header p {
+    color: #71717a;
+    font-size: 14px;
+    margin-left: 42px;
+  }
+
+  /* Notion-style database view */
+  .kb-view-toggle {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    padding: 4px;
+    background: #18181b;
+    border-radius: 8px;
+    width: fit-content;
+  }
+
+  .kb-view-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #71717a;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .kb-view-btn.active { background: #27272a; color: #fafafa; }
+  .kb-view-btn:hover:not(.active) { color: #a1a1aa; }
+
+  /* Category Groups */
+  .kb-group {
+    margin-bottom: 32px;
+  }
+
+  .kb-group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    margin-bottom: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .kb-group-header .chevron {
+    color: #52525b;
+    font-size: 12px;
+    transition: transform 0.2s;
+  }
+
+  .kb-group-header h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #a1a1aa;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .kb-group-header .count {
+    font-size: 12px;
+    color: #52525b;
+    margin-left: 4px;
+  }
+
+  .kb-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .kb-row {
+    display: grid;
+    grid-template-columns: 1fr 100px 120px 80px;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 8px;
+    transition: background 0.15s;
+    cursor: default;
+  }
+
+  .kb-row:hover { background: #18181b; }
+
+  .kb-row .fact-text {
+    font-size: 14px;
+    color: #d4d4d8;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .kb-row .fact-text .grip {
+    color: #3f3f46;
+    cursor: grab;
+    font-size: 14px;
+  }
+
+  .kb-row .fact-text .grip:hover { color: #71717a; }
+
+  .kb-row .source-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  .source-tag.learned { background: #422006; color: #fbbf24; }
+  .source-tag.stated { background: #172554; color: #60a5fa; }
+  .source-tag.onboarding { background: #052e16; color: #4ade80; }
+
+  .kb-row .confidence {
+    font-size: 13px;
+    color: #71717a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mini-bar {
+    width: 48px;
+    height: 4px;
+    background: #27272a;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: #f59e0b;
+  }
+
+  .kb-row .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .kb-row:hover .actions { opacity: 1; }
+
+  .kb-action-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid #27272a;
+    background: transparent;
+    color: #71717a;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .kb-action-btn:hover { background: #27272a; color: #d4d4d8; }
+  .kb-action-btn.danger:hover { background: #450a0a; color: #ef4444; border-color: #7f1d1d; }
+
+  /* Notion-style inline add */
+  .kb-add-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    color: #52525b;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.15s;
+  }
+
+  .kb-add-row:hover { background: #18181b; color: #71717a; }
+
+  /* Properties Panel */
+  .kb-properties {
+    margin-top: 40px;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid #27272a;
+    background: #18181b;
+  }
+
+  .kb-properties h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .kb-prop-grid {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 16px 24px;
+    align-items: start;
+  }
+
+  .kb-prop-label {
+    font-size: 13px;
+    color: #71717a;
+    padding-top: 8px;
+  }
+
+  .kb-prop-value {
+    font-size: 14px;
+    color: #d4d4d8;
+  }
+
+  .kb-prop-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #27272a;
+    background: #09090b;
+    color: #fafafa;
+    font-size: 14px;
+    font-family: inherit;
+    line-height: 1.6;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.2s;
+  }
+
+  .kb-prop-textarea::placeholder { color: #3f3f46; }
+  .kb-prop-textarea:focus { border-color: #f59e0b; }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .mini-tag {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #27272a;
+    color: #a1a1aa;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* Common */
+  .section-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #27272a;
+    color: #71717a;
+  }
+
+  .concept-label {
+    padding: 32px 32px 0;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .concept-label h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .concept-label p {
+    color: #71717a;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .concept-label .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #f59e0b22;
+    color: #f59e0b;
+  }
+</style>
+</head>
+<body>
+
+<div class="concept-switcher">
+  <h2>Design Concepts</h2>
+  <button class="concept-tab active" onclick="showConcept('a')">A: AI 助手对话感</button>
+  <button class="concept-tab" onclick="showConcept('b')">B: 数据可视化仪表盘</button>
+  <button class="concept-tab" onclick="showConcept('c')">C: 知识库管理风</button>
+</div>
+
+<!-- ============================================ -->
+<!-- CONCEPT A: AI Assistant Dialog Feel          -->
+<!-- ============================================ -->
+<div id="concept-a" class="concept-panel active">
+  <div class="concept-label">
+    <h1>方案 A: AI 助手对话感 <span class="tag">推荐</span></h1>
+    <p>像 ChatGPT Memory 那样，系统在"跟你对话"——温暖、亲切、有智能感。记忆以 chip 形式展示，可以直接添加新记忆。学习进度用"理解深度"来表达。</p>
+  </div>
+
+  <div class="concept-a">
+    <!-- AI Greeting -->
+    <div class="ai-greeting">
+      <div class="ai-avatar">🧠</div>
+      <div class="ai-bubble">
+        <p>嗨！我已经从你的 <span class="highlight">10 次互动</span>中了解了一些关于你的偏好。你可以随时修正这些记忆，帮助我更好地为你推荐机会。</p>
+      </div>
+    </div>
+
+    <!-- Interest Category -->
+    <div class="memory-section">
+      <div class="memory-section-header">
+        <h3>🎯 兴趣领域</h3>
+        <div class="line"></div>
+      </div>
+      <div class="memory-cards">
+        <div class="memory-chip">
+          <span>B2B SaaS 产品</span>
+          <span class="chip-source learned">学习</span>
+          <span class="chip-delete">×</span>
+        </div>
+        <div class="memory-chip">
+          <span>AI 辅助编程和自动化</span>
+          <span class="chip-source learned">学习</span>
+          <span class="chip-delete">×</span>
+        </div>
+        <div class="memory-chip">
+          <span>浏览器插件类产品</span>
+          <span class="chip-source learned">学习</span>
+          <span class="chip-delete">×</span>
+        </div>
+        <div class="memory-chip">
+          <span>开发者工具和 CLI</span>
+          <span class="chip-source learned">学习</span>
+          <span class="chip-delete">×</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preferences -->
+    <div class="memory-section">
+      <div class="memory-section-header">
+        <h3>⚙️ 偏好特征</h3>
+        <div class="line"></div>
+      </div>
+      <div class="memory-cards">
+        <div class="memory-chip">
+          <span>偏好有明确商业模式的机会</span>
+          <span class="chip-source learned">学习</span>
+          <span class="chip-delete">×</span>
+        </div>
+        <div class="memory-chip">
+          <span>喜欢跨平台讨论热度的机会</span>
+          <span class="chip-source learned">学习</span>
+          <span class="chip-delete">×</span>
+        </div>
+        <div class="memory-chip">
+          <span>倾向技术复杂度适中的项目</span>
+          <span class="chip-source learned">学习</span>
+          <span class="chip-delete">×</span>
+        </div>
+        <div class="memory-chip">
+          <span>一个人能完成 MVP</span>
+          <span class="chip-source learned">学习</span>
+          <span class="chip-delete">×</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="memory-section">
+      <div class="memory-section-header">
+        <h3>💪 技能背景</h3>
+        <div class="line"></div>
+      </div>
+      <div class="memory-cards">
+        <div class="memory-chip">
+          <span>全栈开发，React + Python</span>
+          <span class="chip-source onboarding">设置</span>
+          <span class="chip-delete">×</span>
+        </div>
+        <div class="memory-chip">
+          <span>独立开发者，Side Project</span>
+          <span class="chip-source onboarding">设置</span>
+          <span class="chip-delete">×</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dislikes -->
+    <div class="memory-section">
+      <div class="memory-section-header">
+        <h3>🚫 不感兴趣</h3>
+        <div class="line"></div>
+      </div>
+      <div class="memory-cards">
+        <div class="memory-chip" style="border-color: #3f3f46;">
+          <span>纯移动端 App 开发</span>
+          <span class="chip-source stated">自述</span>
+          <span class="chip-delete">×</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Memory -->
+    <div class="add-memory-area">
+      <input class="add-memory-input" placeholder="添加记忆... 例如：我对 AI Agent 产品特别感兴趣">
+      <button class="add-memory-btn">添加</button>
+    </div>
+
+    <!-- Confidence Meter -->
+    <div class="confidence-section">
+      <div class="confidence-header">
+        <h3>🔮 理解深度</h3>
+        <div class="confidence-value">65%</div>
+      </div>
+      <div class="confidence-bar-bg">
+        <div class="confidence-bar-fill"></div>
+      </div>
+      <div class="confidence-tip">
+        系统已分析你的 <strong>10 条反馈</strong>，再提供 <strong>10 条</strong>即可达到完整个性化。持续互动让推荐越来越精准。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CONCEPT B: Data Visualization Dashboard      -->
+<!-- ============================================ -->
+<div id="concept-b" class="concept-panel">
+  <div class="concept-label">
+    <h1>方案 B: 数据可视化仪表盘</h1>
+    <p>像 Spotify Wrapped / GitHub 贡献图那样，用图表和数据讲故事。展示你的"偏好画像"，有探索乐趣。适合喜欢数据驱动的用户。</p>
+  </div>
+
+  <div class="concept-b">
+    <!-- Profile Hero -->
+    <div class="profile-hero">
+      <div class="profile-avatar-ring">
+        <div class="profile-avatar-inner">👤</div>
+      </div>
+      <h2>你的偏好画像</h2>
+      <p>基于 10 次互动 · 最后更新于 2 小时前</p>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stat-cards">
+      <div class="stat-card highlight">
+        <div class="stat-number">10</div>
+        <div class="stat-label">偏好记忆</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">65%</div>
+        <div class="stat-label">理解深度</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">3</div>
+        <div class="stat-label">核心领域</div>
+      </div>
+    </div>
+
+    <!-- Interest Radar + Category Bars -->
+    <div class="interest-section">
+      <div class="radar-card">
+        <h3>📡 兴趣雷达</h3>
+        <div class="radar-visual">
+          <div class="radar-ring"></div>
+          <div class="radar-ring"></div>
+          <div class="radar-ring"></div>
+          <div class="radar-polygon"></div>
+          <span class="radar-label">B2B SaaS</span>
+          <span class="radar-label">AI 工具</span>
+          <span class="radar-label">开发者工具</span>
+          <span class="radar-label">浏览器扩展</span>
+          <span class="radar-label">移动 App</span>
+        </div>
+      </div>
+
+      <div class="radar-card">
+        <h3>📊 领域偏好强度</h3>
+        <div class="pref-bars">
+          <div class="pref-bar-item">
+            <div class="pref-bar-label"><span>B2B SaaS</span><span>92%</span></div>
+            <div class="pref-bar-bg"><div class="pref-bar-fill amber" style="width:92%"></div></div>
+          </div>
+          <div class="pref-bar-item">
+            <div class="pref-bar-label"><span>AI 应用</span><span>85%</span></div>
+            <div class="pref-bar-bg"><div class="pref-bar-fill blue" style="width:85%"></div></div>
+          </div>
+          <div class="pref-bar-item">
+            <div class="pref-bar-label"><span>开发者工具</span><span>78%</span></div>
+            <div class="pref-bar-bg"><div class="pref-bar-fill green" style="width:78%"></div></div>
+          </div>
+          <div class="pref-bar-item">
+            <div class="pref-bar-label"><span>浏览器扩展</span><span>65%</span></div>
+            <div class="pref-bar-bg"><div class="pref-bar-fill purple" style="width:65%"></div></div>
+          </div>
+          <div class="pref-bar-item">
+            <div class="pref-bar-label"><span>移动端</span><span>12%</span></div>
+            <div class="pref-bar-bg"><div class="pref-bar-fill rose" style="width:12%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline-card">
+      <h3>📅 偏好演变</h3>
+      <div class="timeline-events">
+        <div class="timeline-event">
+          <div class="timeline-dot amber"></div>
+          <div class="event-text">系统发现你对 B2B SaaS 产品有强烈兴趣</div>
+          <div class="event-meta">2 天前 · 从 5 条反馈中学习</div>
+        </div>
+        <div class="timeline-event">
+          <div class="timeline-dot green"></div>
+          <div class="event-text">你在设置中描述了全栈开发背景</div>
+          <div class="event-meta">3 天前 · 用户主动设置</div>
+        </div>
+        <div class="timeline-event">
+          <div class="timeline-dot amber"></div>
+          <div class="event-text">发现偏好：喜欢跨平台讨论热度高的机会</div>
+          <div class="event-meta">3 天前 · 从 3 条反馈中学习</div>
+        </div>
+        <div class="timeline-event">
+          <div class="timeline-dot blue"></div>
+          <div class="event-text">标记不感兴趣：纯移动端 App</div>
+          <div class="event-meta">4 天前 · 用户主动标记</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CONCEPT C: Notion Knowledge Base              -->
+<!-- ============================================ -->
+<div id="concept-c" class="concept-panel">
+  <div class="concept-label">
+    <h1>方案 C: 知识库管理风</h1>
+    <p>像 Notion 数据库一样，结构化展示所有记忆，可以分组、排序、编辑。掌控感强，适合喜欢管理和组织信息的用户。</p>
+  </div>
+
+  <div class="concept-c">
+    <div class="kb-header">
+      <h2>🧠 偏好知识库</h2>
+      <p>管理系统对你的了解 · 10 条记忆</p>
+    </div>
+
+    <div class="kb-view-toggle">
+      <button class="kb-view-btn active">分组视图</button>
+      <button class="kb-view-btn">列表视图</button>
+      <button class="kb-view-btn">卡片视图</button>
+    </div>
+
+    <!-- Interest Group -->
+    <div class="kb-group">
+      <div class="kb-group-header">
+        <span class="chevron">▼</span>
+        <h3>兴趣领域</h3>
+        <span class="count">4</span>
+      </div>
+      <div class="kb-table">
+        <div class="kb-row">
+          <div class="fact-text"><span class="grip">⠿</span> 对 B2B SaaS 产品有强烈兴趣，特别是面向中小企业的工具</div>
+          <div><span class="source-tag learned">学习</span></div>
+          <div class="confidence"><div class="mini-bar"><div class="mini-bar-fill" style="width:90%"></div></div> 90%</div>
+          <div class="actions"><button class="kb-action-btn">✏️</button><button class="kb-action-btn danger">🗑</button></div>
+        </div>
+        <div class="kb-row">
+          <div class="fact-text"><span class="grip">⠿</span> 关注 AI 应用方向，特别是 AI 辅助编程和自动化</div>
+          <div><span class="source-tag learned">学习</span></div>
+          <div class="confidence"><div class="mini-bar"><div class="mini-bar-fill" style="width:85%"></div></div> 85%</div>
+          <div class="actions"><button class="kb-action-btn">✏️</button><button class="kb-action-btn danger">🗑</button></div>
+        </div>
+        <div class="kb-row">
+          <div class="fact-text"><span class="grip">⠿</span> 对浏览器插件类产品持开放态度</div>
+          <div><span class="source-tag learned">学习</span></div>
+          <div class="confidence"><div class="mini-bar"><div class="mini-bar-fill" style="width:70%"></div></div> 70%</div>
+          <div class="actions"><button class="kb-action-btn">✏️</button><button class="kb-action-btn danger">🗑</button></div>
+        </div>
+        <div class="kb-row">
+          <div class="fact-text"><span class="grip">⠿</span> 对开发者工具和 CLI 工具类产品感兴趣</div>
+          <div><span class="source-tag learned">学习</span></div>
+          <div class="confidence"><div class="mini-bar"><div class="mini-bar-fill" style="width:75%"></div></div> 75%</div>
+          <div class="actions"><button class="kb-action-btn">✏️</button><button class="kb-action-btn danger">🗑</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preference Group -->
+    <div class="kb-group">
+      <div class="kb-group-header">
+        <span class="chevron">▼</span>
+        <h3>偏好特征</h3>
+        <span class="count">3</span>
+      </div>
+      <div class="kb-table">
+        <div class="kb-row">
+          <div class="fact-text"><span class="grip">⠿</span> 偏好有明确商业模式和付费意愿的机会</div>
+          <div><span class="source-tag learned">学习</span></div>
+          <div class="confidence"><div class="mini-bar"><div class="mini-bar-fill" style="width:88%"></div></div> 88%</div>
+          <div class="actions"><button class="kb-action-btn">✏️</button><button class="kb-action-btn danger">🗑</button></div>
+        </div>
+        <div class="kb-row">
+          <div class="fact-text"><span class="grip">⠿</span> 喜欢跨平台讨论热度的机会</div>
+          <div><span class="source-tag learned">学习</span></div>
+          <div class="confidence"><div class="mini-bar"><div class="mini-bar-fill" style="width:72%"></div></div> 72%</div>
+          <div class="actions"><button class="kb-action-btn">✏️</button><button class="kb-action-btn danger">🗑</button></div>
+        </div>
+        <div class="kb-row">
+          <div class="fact-text"><span class="grip">⠿</span> 倾向技术复杂度适中、一个人能完成 MVP 的项目</div>
+          <div><span class="source-tag learned">学习</span></div>
+          <div class="confidence"><div class="mini-bar"><div class="mini-bar-fill" style="width:80%"></div></div> 80%</div>
+          <div class="actions"><button class="kb-action-btn">✏️</button><button class="kb-action-btn danger">🗑</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Background Group -->
+    <div class="kb-group">
+      <div class="kb-group-header">
+        <span class="chevron">▼</span>
+        <h3>技能背景</h3>
+        <span class="count">2</span>
+      </div>
+      <div class="kb-table">
+        <div class="kb-row">
+          <div class="fact-text"><span class="grip">⠿</span> 有全栈开发经验，熟悉 React 和 Python</div>
+          <div><span class="source-tag onboarding">设置</span></div>
+          <div class="confidence"><div class="mini-bar"><div class="mini-bar-fill" style="width:100%"></div></div> 确认</div>
+          <div class="actions"><button class="kb-action-btn">✏️</button><button class="kb-action-btn danger">🗑</button></div>
+        </div>
+        <div class="kb-row">
+          <div class="fact-text"><span class="grip">⠿</span> 独立开发者，寻找 Side Project 机会</div>
+          <div><span class="source-tag onboarding">设置</span></div>
+          <div class="confidence"><div class="mini-bar"><div class="mini-bar-fill" style="width:100%"></div></div> 确认</div>
+          <div class="actions"><button class="kb-action-btn">✏️</button><button class="kb-action-btn danger">🗑</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Not Interested -->
+    <div class="kb-group">
+      <div class="kb-group-header">
+        <span class="chevron">▼</span>
+        <h3>排除项</h3>
+        <span class="count">1</span>
+      </div>
+      <div class="kb-table">
+        <div class="kb-row">
+          <div class="fact-text"><span class="grip">⠿</span> 不太感兴趣纯移动端 App 开发</div>
+          <div><span class="source-tag stated">自述</span></div>
+          <div class="confidence"><div class="mini-bar"><div class="mini-bar-fill" style="width:100%"></div></div> 确认</div>
+          <div class="actions"><button class="kb-action-btn">✏️</button><button class="kb-action-btn danger">🗑</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kb-add-row">+ 添加新记忆</div>
+
+    <!-- Properties Panel -->
+    <div class="kb-properties">
+      <h3>📝 自我描述</h3>
+      <div class="kb-prop-grid">
+        <div class="kb-prop-label">你的描述</div>
+        <div class="kb-prop-value">
+          <textarea class="kb-prop-textarea" placeholder="描述你自己、你的技能、想构建什么以及感兴趣的机会类型...">我是一名全栈开发者，对构建 B2B SaaS 工具感兴趣。我偏好有清晰商业模式且竞争较小的产品。</textarea>
+        </div>
+        <div class="kb-prop-label">关键词标签</div>
+        <div class="kb-prop-value">
+          <div class="tag-list">
+            <span class="mini-tag">SaaS</span>
+            <span class="mini-tag">AI</span>
+            <span class="mini-tag">开发者工具</span>
+            <span class="mini-tag">浏览器扩展</span>
+            <span class="mini-tag">Side Project</span>
+          </div>
+        </div>
+        <div class="kb-prop-label">学习版本</div>
+        <div class="kb-prop-value" style="color: #71717a;">v1 · 基于 10 条反馈 · 3 天前更新</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showConcept(id) {
+  document.querySelectorAll('.concept-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.concept-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('concept-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>

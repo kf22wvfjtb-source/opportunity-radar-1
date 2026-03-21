@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机会详情 — Opportunity Radar</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-base: #0e0f11;
+    --bg-surface: #16181c;
+    --bg-elevated: #1e2028;
+    --bg-hover: #252830;
+    --border: #2a2d36;
+    --border-subtle: #1f2129;
+    --text-primary: #e8e9ed;
+    --text-secondary: #9498a6;
+    --text-muted: #5c6070;
+    --accent-green: #34d399;
+    --accent-green-dim: rgba(52, 211, 153, 0.12);
+    --accent-amber: #fbbf24;
+    --accent-amber-dim: rgba(251, 191, 36, 0.10);
+    --accent-blue: #60a5fa;
+    --accent-blue-dim: rgba(96, 165, 250, 0.10);
+    --accent-red: #f87171;
+    --accent-red-dim: rgba(248, 113, 113, 0.10);
+    --accent-purple: #a78bfa;
+    --accent-purple-dim: rgba(167, 139, 250, 0.10);
+    --accent-orange: #fb923c;
+    --accent-orange-dim: rgba(251, 146, 60, 0.10);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Back nav ── */
+  .back-nav {
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.2s;
+    position: sticky;
+    top: 0;
+    background: var(--bg-base);
+    z-index: 100;
+    border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px);
+    background: rgba(14, 15, 17, 0.85);
+  }
+  .back-nav:hover { color: var(--text-primary); }
+  .back-nav svg { width: 18px; height: 18px; }
+
+  /* ── Page container ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 24px 32px 80px; }
+
+  /* ── Hero header ── */
+  .hero {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+
+  .score-ring {
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    background: conic-gradient(var(--accent-green) 0% 95%, var(--border) 95% 100%);
+    position: relative;
+  }
+  .score-ring::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--bg-base);
+  }
+  .score-ring span {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(135deg, var(--accent-green), #6ee7b7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-content { flex: 1; min-width: 0; }
+  .hero-content h1 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+  .hero-content .subtitle {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .hero-actions {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+  }
+  .btn-track {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: var(--accent-green-dim);
+    color: var(--accent-green);
+  }
+  .btn-track:hover { background: rgba(52, 211, 153, 0.2); }
+  .btn-track svg { width: 16px; height: 16px; }
+  .track-since {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── Delta banner ── */
+  .delta-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 28px;
+    font-size: 14px;
+    overflow-x: auto;
+  }
+  .delta-banner .delta-label {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .delta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    color: var(--text-secondary);
+  }
+  .delta-item .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+  }
+  .delta-item .num.up { color: var(--accent-green); }
+  .delta-item .num.down { color: var(--accent-red); }
+  .delta-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  /* ── Tags row ── */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .tag {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid;
+  }
+  .tag--cat { background: var(--bg-elevated); border-color: var(--border); color: var(--text-secondary); }
+  .tag--pain { background: var(--accent-red-dim); border-color: rgba(248,113,113,0.25); color: var(--accent-red); }
+  .tag--trend { background: var(--accent-green-dim); border-color: rgba(52,211,153,0.25); color: var(--accent-green); }
+  .tag--effort { background: var(--accent-blue-dim); border-color: rgba(96,165,250,0.25); color: var(--accent-blue); }
+  .tag--platform { background: var(--bg-elevated); border-color: var(--border); color: var(--text-muted); font-size: 11px; }
+  .tag--match { background: var(--accent-purple-dim); border-color: rgba(167,139,250,0.25); color: var(--accent-purple); }
+
+  /* ── Tabs ── */
+  .tabs-wrapper {
+    position: sticky;
+    top: 53px;
+    z-index: 90;
+    background: var(--bg-base);
+    padding-bottom: 4px;
+    margin-bottom: 28px;
+  }
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    user-select: none;
+    position: relative;
+  }
+  .tab:hover { color: var(--text-secondary); }
+  .tab.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent-green);
+  }
+  .tab .tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent-green-dim);
+    color: var(--accent-green);
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── Tab content ── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeUp 0.3s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title svg { width: 16px; height: 16px; opacity: 0.6; }
+
+  /* ── Action plan cards ── */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .action-card {
+    padding: 18px;
+    border-radius: var(--radius);
+    border: 1px solid;
+  }
+  .action-card--green {
+    background: rgba(52, 211, 153, 0.04);
+    border-color: rgba(52, 211, 153, 0.15);
+  }
+  .action-card--blue {
+    background: rgba(96, 165, 250, 0.04);
+    border-color: rgba(96, 165, 250, 0.15);
+  }
+  .action-card--amber {
+    background: rgba(251, 191, 36, 0.04);
+    border-color: rgba(251, 191, 36, 0.15);
+  }
+  .action-card--red {
+    background: rgba(248, 113, 113, 0.04);
+    border-color: rgba(248, 113, 113, 0.15);
+  }
+  .action-card .action-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .action-card--green .action-label { color: var(--accent-green); }
+  .action-card--blue .action-label { color: var(--accent-blue); }
+  .action-card--amber .action-label { color: var(--accent-amber); }
+  .action-card--red .action-label { color: var(--accent-red); }
+  .action-card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ── Feasibility row ── */
+  .feasibility-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .feasibility-item {
+    padding: 16px;
+    background: var(--bg-elevated);
+    border-radius: var(--radius);
+    text-align: center;
+  }
+  .feasibility-item .fi-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .feasibility-item .fi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── Match reason ── */
+  .match-box {
+    padding: 16px 20px;
+    background: var(--accent-purple-dim);
+    border: 1px solid rgba(167, 139, 250, 0.2);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .match-box .match-icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(167, 139, 250, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .match-box p {
+    font-size: 14px;
+    color: var(--accent-purple);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* ── Notes area ── */
+  .notes-area {
+    margin-top: 16px;
+  }
+  .notes-textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 14px 16px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    transition: border-color 0.2s;
+  }
+  .notes-textarea:focus {
+    outline: none;
+    border-color: var(--accent-green);
+  }
+  .notes-textarea::placeholder { color: var(--text-muted); }
+  .notes-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ── Tab 2: Opportunity detail sections ── */
+  .section { margin-bottom: 24px; }
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section p, .section li {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .voice-list { list-style: none; }
+  .voice-item {
+    padding: 12px 16px;
+    background: var(--bg-elevated);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    position: relative;
+    border-left: 3px solid var(--border);
+  }
+  .voice-item::before {
+    content: '"';
+    font-size: 28px;
+    color: var(--text-muted);
+    position: absolute;
+    top: 4px;
+    left: 12px;
+    opacity: 0.3;
+  }
+  .voice-item p { padding-left: 16px; }
+  .voice-source {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    padding-left: 16px;
+  }
+
+  /* Competitors table */
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .comp-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .comp-table td {
+    padding: 12px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-name { font-weight: 600; color: var(--text-primary); }
+
+  /* Score bars */
+  .scores-grid {
+    display: grid;
+    gap: 12px;
+  }
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .score-label {
+    width: 80px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .score-bar-bg {
+    flex: 1;
+    height: 8px;
+    background: var(--bg-elevated);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .score-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .score-bar--green { background: var(--accent-green); }
+  .score-bar--amber { background: var(--accent-amber); }
+  .score-bar--blue { background: var(--accent-blue); }
+  .score-bar--red { background: var(--accent-red); }
+  .score-val {
+    width: 36px;
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* ── Tab 3: Trend ── */
+  .trend-chart-placeholder {
+    width: 100%;
+    height: 200px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 24px 32px;
+    gap: 12px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .chart-bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    max-width: 60px;
+  }
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, var(--accent-green), rgba(52,211,153,0.3));
+    transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .chart-bar.new {
+    background: linear-gradient(180deg, var(--accent-amber), rgba(251,191,36,0.3));
+  }
+  .chart-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .chart-y-label {
+    position: absolute;
+    left: 12px;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 4px;
+    bottom: 4px;
+    width: 2px;
+    background: var(--border);
+  }
+  .timeline-item {
+    position: relative;
+    padding-bottom: 20px;
+  }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-dot {
+    position: absolute;
+    left: -20px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    border: 2px solid var(--bg-base);
+  }
+  .timeline-dot.new { background: var(--accent-amber); }
+  .timeline-date {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 4px;
+  }
+  .timeline-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .timeline-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    gap: 12px;
+  }
+  .timeline-meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* Signal stats */
+  .signal-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .signal-card {
+    padding: 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    text-align: center;
+  }
+  .signal-card .sv {
+    font-size: 24px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 2px;
+  }
+  .signal-card .sv.green { color: var(--accent-green); }
+  .signal-card .sv.blue { color: var(--accent-blue); }
+  .signal-card .sv.amber { color: var(--accent-amber); }
+  .signal-card .sv.purple { color: var(--accent-purple); }
+  .signal-card .sl {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ── Collapsible ── */
+  .collapsible-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .collapsible-trigger svg {
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+  .collapsible-trigger.open svg { transform: rotate(180deg); }
+  .collapsible-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+  }
+  .collapsible-body.open {
+    max-height: 2000px;
+    padding-top: 16px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .page { padding: 16px; }
+    .hero { flex-direction: column; gap: 16px; }
+    .hero-actions { flex-direction: row; align-items: center; }
+    .action-grid { grid-template-columns: 1fr; }
+    .feasibility-row { grid-template-columns: 1fr; }
+    .signal-grid { grid-template-columns: repeat(2, 1fr); }
+    .tab { padding: 12px 16px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Back navigation -->
+<div class="back-nav" onclick="history.back()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+  返回我的机会
+</div>
+
+<div class="page">
+
+  <!-- ════ Hero header ════ -->
+  <div class="hero">
+    <div class="score-ring"><span>95</span></div>
+    <div class="hero-content">
+      <h1>AgentFlow: Multi-Agent Orchestration Hub with Native Revenue Sharing</h1>
+      <p class="subtitle">A developer-first API platform that lets full-stack indie builders define, debug, and monetize multi-agent workflows via graph-based orchestration, real-time coordination semantics, and auditable per-agent revenue splits.</p>
+      <div class="tags">
+        <span class="tag tag--cat">API 服务</span>
+        <span class="tag tag--pain">痛点</span>
+        <span class="tag tag--trend">↑ 稳定上升</span>
+        <span class="tag tag--effort">1-2 周</span>
+        <span class="tag tag--match">核心匹配</span>
+        <span class="tag tag--platform">Reddit</span>
+        <span class="tag tag--platform">HN</span>
+        <span class="tag tag--platform">ProductHunt</span>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn-track">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        追踪中
+      </button>
+      <span class="track-since">追踪于 3 天前</span>
+    </div>
+  </div>
+
+  <!-- ════ Delta banner ════ -->
+  <div class="delta-banner">
+    <span class="delta-label">自上次查看</span>
+    <div class="delta-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      <span class="num up">+5</span> 条新讨论
+    </div>
+    <div class="delta-sep"></div>
+    <div class="delta-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 6l-9.5 9.5-5-5L1 18"/></svg>
+      热度 <span class="num up">↑ 12%</span>
+    </div>
+    <div class="delta-sep"></div>
+    <div class="delta-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      新增 <span class="num up">GitHub</span> 平台
+    </div>
+    <div class="delta-sep"></div>
+    <div class="delta-item">
+      得分 <span class="num">95</span> → 无变化
+    </div>
+  </div>
+
+  <!-- ════ Tabs ════ -->
+  <div class="tabs-wrapper">
+    <div class="tabs">
+      <div class="tab active" data-tab="action">行动指南</div>
+      <div class="tab" data-tab="detail">机会详情</div>
+      <div class="tab" data-tab="trend">趋势动态 <span class="tab-badge">+5</span></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB 1: 行动指南 (Action Guide)          -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="tab-content active" id="tab-action">
+
+    <!-- Personalization match -->
+    <div class="match-box">
+      <div class="match-icon">✦</div>
+      <p>strongly_recommended — directly matches your AI product management focus, full-stack Python/React skills, B2B SaaS preference, and insistence on proven willingness to pay for automation infrastructure.</p>
+    </div>
+
+    <!-- Action Plan -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        行动方案
+      </div>
+      <div class="action-grid">
+        <div class="action-card action-card--green">
+          <div class="action-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            手中的鸟
+          </div>
+          <p>你具备 Python + React 全栈能力，熟悉 OpenAI API 调用模式，可直接构建 agent 编排层。已有个人项目中的 LLM provider 抽象层可复用。</p>
+        </div>
+        <div class="action-card action-card--blue">
+          <div class="action-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            第一步行动
+          </div>
+          <p>在 Reddit r/LangChain 和 HN 相关帖子中回复，分享你对 multi-agent 编排痛点的理解，附上一个 landing page 收集 waitlist。</p>
+        </div>
+        <div class="action-card action-card--amber">
+          <div class="action-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+            验证实验
+          </div>
+          <p>构建一个最小 demo：用 2 个 agent 协作完成一个任务（如"调研+写报告"），展示编排 + revenue split 的核心体验。7 天内可完成。</p>
+        </div>
+        <div class="action-card action-card--red">
+          <div class="action-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            可承受损失
+          </div>
+          <p>约 2 周业余时间 + $50 API 调用费用。如果 waitlist 7 天内 < 30 人注册，则 pivot 或放弃，损失可控。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick feasibility -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        可行性快照
+      </div>
+      <div class="feasibility-row">
+        <div class="feasibility-item">
+          <div class="fi-value" style="color: var(--accent-amber);">中等</div>
+          <div class="fi-label">技术复杂度</div>
+        </div>
+        <div class="feasibility-item">
+          <div class="fi-value" style="color: var(--accent-blue);">1-2 周</div>
+          <div class="fi-label">MVP 预估</div>
+        </div>
+        <div class="feasibility-item">
+          <div class="fi-value" style="color: var(--accent-green);">$0-50</div>
+          <div class="fi-label">启动成本</div>
+        </div>
+      </div>
+      <div style="margin-top: 16px;">
+        <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.7;">
+          <strong style="color: var(--text-primary);">MVP 范围：</strong>支持 2-3 个 agent 的线性工作流编排，Stripe 集成实现基础 revenue split，提供 Python SDK 和 Web dashboard。暂不支持循环/条件分支和实时协作。
+        </p>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        我的笔记
+      </div>
+      <div class="notes-area">
+        <textarea class="notes-textarea" placeholder="记录你的想法、进展、下一步计划..."></textarea>
+        <div class="notes-hint">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          笔记仅自己可见，自动保存
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB 2: 机会详情 (Opportunity Info)       -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-detail">
+
+    <!-- Pain point -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0016.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 002 8.5c0 2.3 1.5 4.05 3 5.5l7 7 7-7z"/></svg>
+        痛点分析
+      </div>
+      <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+        Developers building production multi-agent systems face compound failures: agents sharing conversation threads crash during real-time conflict resolution; context resending bloats token costs and latency; hidden workflows across chats/tabs break reproducibility; and API changes silently break entire pipelines. Crucially, there's no way to attribute cost or value to individual agents — making it impossible to fairly split revenue, justify pricing, or optimize performance per agent.
+      </p>
+
+      <div style="font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 10px;">用户原声</div>
+      <ul class="voice-list">
+        <li class="voice-item">
+          <p>"Every time I try to chain more than 2 agents, the context window explodes and I'm paying $3 per run for mostly duplicate tokens."</p>
+          <div class="voice-source">Reddit · r/LangChain · 42 upvotes</div>
+        </li>
+        <li class="voice-item">
+          <p>"We built our own orchestration layer but revenue attribution across agents is a nightmare. Who gets paid what when 5 agents collaborate?"</p>
+          <div class="voice-source">HN · Show HN thread · 28 points</div>
+        </li>
+        <li class="voice-item">
+          <p>"The lack of debuggability in multi-agent workflows is killing our team's velocity. A print statement is our best tool right now."</p>
+          <div class="voice-source">Reddit · r/MachineLearning · 15 upvotes</div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Market -->
+    <div class="card">
+      <button class="collapsible-trigger open" onclick="toggleCollapsible(this)">
+        <div class="card-title" style="margin-bottom:0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+          市场分析
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="collapsible-body open">
+        <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px;">
+          AI agent infrastructure market projected to reach $12B by 2027. Current solutions (LangGraph, CrewAI, AutoGen) focus on orchestration logic but ignore economic attribution. The revenue-sharing angle is unaddressed — teams building multi-agent products have no standard way to track value per agent, creating friction for marketplace and SaaS models.
+        </p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div style="padding: 12px; background: var(--bg-elevated); border-radius: var(--radius-sm);">
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">目标用户</div>
+            <div style="font-size: 14px; color: var(--text-primary);">Full-stack indie hackers building AI agent products</div>
+          </div>
+          <div style="padding: 12px; background: var(--bg-elevated); border-radius: var(--radius-sm);">
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">付费意愿</div>
+            <div style="font-size: 14px; color: var(--text-primary);">$49-199/mo — evidenced by existing LangSmith/LangGraph pricing</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Competitors -->
+    <div class="card">
+      <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+        <div class="card-title" style="margin-bottom:0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+          竞品分析
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="collapsible-body">
+        <table class="comp-table">
+          <thead>
+            <tr><th>竞品</th><th>定价</th><th>用户吐槽</th><th>空白点</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="comp-name">LangGraph</td>
+              <td>$0-499/mo</td>
+              <td>学习曲线陡峭，调试困难</td>
+              <td>无 revenue split</td>
+            </tr>
+            <tr>
+              <td class="comp-name">CrewAI</td>
+              <td>开源 / Enterprise</td>
+              <td>Crew 间协作不稳定</td>
+              <td>无经济归因</td>
+            </tr>
+            <tr>
+              <td class="comp-name">AutoGen</td>
+              <td>开源</td>
+              <td>配置复杂，缺乏可视化</td>
+              <td>无商业化支持</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-top: 16px;">
+          <strong style="color: var(--text-primary);">差异化切入角：</strong>唯一同时解决编排 + 经济归因的平台。Stripe-native billing 让 agent marketplace 模式变得可行，这是现有工具完全没有触及的领域。
+        </p>
+      </div>
+    </div>
+
+    <!-- Monetization -->
+    <div class="card">
+      <button class="collapsible-trigger" onclick="toggleCollapsible(this)">
+        <div class="card-title" style="margin-bottom:0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          变现模型
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="collapsible-body">
+        <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.7;">
+          <strong style="color: var(--text-primary);">模式：</strong>Usage-based SaaS + Platform fee (2-5% on revenue splits)<br>
+          <strong style="color: var(--text-primary);">定价参考：</strong>Free tier (100 runs/mo) → Pro $49/mo (5K runs) → Team $199/mo (unlimited + priority)<br>
+          <strong style="color: var(--text-primary);">营收潜力：</strong>100 paying users × $99 avg = $9,900 MRR within 6 months (conservative)
+        </p>
+      </div>
+    </div>
+
+    <!-- Scores -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        维度评分
+      </div>
+      <div class="scores-grid">
+        <div class="score-row">
+          <span class="score-label">痛点强度</span>
+          <div class="score-bar-bg"><div class="score-bar score-bar--green" style="width:92%"></div></div>
+          <span class="score-val">9.2</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">市场规模</span>
+          <div class="score-bar-bg"><div class="score-bar score-bar--green" style="width:85%"></div></div>
+          <span class="score-val">8.5</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">可行性</span>
+          <div class="score-bar-bg"><div class="score-bar score-bar--green" style="width:80%"></div></div>
+          <span class="score-val">8.0</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">竞争格局</span>
+          <div class="score-bar-bg"><div class="score-bar score-bar--amber" style="width:72%"></div></div>
+          <span class="score-val">7.2</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">时机</span>
+          <div class="score-bar-bg"><div class="score-bar score-bar--green" style="width:90%"></div></div>
+          <span class="score-val">9.0</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">变现能力</span>
+          <div class="score-bar-bg"><div class="score-bar score-bar--green" style="width:88%"></div></div>
+          <span class="score-val">8.8</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">偏好匹配</span>
+          <div class="score-bar-bg"><div class="score-bar score-bar--blue" style="width:95%"></div></div>
+          <span class="score-val">9.5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- TAB 3: 趋势动态 (Trend)                 -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="tab-content" id="tab-trend">
+
+    <!-- Signal stats -->
+    <div class="signal-grid">
+      <div class="signal-card">
+        <div class="sv green">18</div>
+        <div class="sl">相关帖子</div>
+      </div>
+      <div class="signal-card">
+        <div class="sv blue">342</div>
+        <div class="sl">总 Upvotes</div>
+      </div>
+      <div class="signal-card">
+        <div class="sv amber">87</div>
+        <div class="sl">总评论</div>
+      </div>
+      <div class="signal-card">
+        <div class="sv purple">4</div>
+        <div class="sl">覆盖平台</div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <div style="padding: 20px 24px 0;">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 6l-9.5 9.5-5-5L1 18"/></svg>
+          讨论热度趋势
+        </div>
+      </div>
+      <div class="trend-chart-placeholder">
+        <span class="chart-y-label" style="top: 16px;">12</span>
+        <span class="chart-y-label" style="top: 55px;">8</span>
+        <span class="chart-y-label" style="top: 94px;">4</span>
+        <span class="chart-y-label" style="bottom: 40px;">0</span>
+        <div class="chart-bar-group">
+          <div class="chart-bar" style="height: 24px;"></div>
+          <span class="chart-label">03/01</span>
+        </div>
+        <div class="chart-bar-group">
+          <div class="chart-bar" style="height: 40px;"></div>
+          <span class="chart-label">03/02</span>
+        </div>
+        <div class="chart-bar-group">
+          <div class="chart-bar" style="height: 32px;"></div>
+          <span class="chart-label">03/03</span>
+        </div>
+        <div class="chart-bar-group">
+          <div class="chart-bar" style="height: 56px;"></div>
+          <span class="chart-label">03/04</span>
+        </div>
+        <div class="chart-bar-group">
+          <div class="chart-bar" style="height: 48px;"></div>
+          <span class="chart-label">03/05</span>
+        </div>
+        <div class="chart-bar-group">
+          <div class="chart-bar" style="height: 72px;"></div>
+          <span class="chart-label">03/06</span>
+        </div>
+        <div class="chart-bar-group">
+          <div class="chart-bar" style="height: 88px;"></div>
+          <span class="chart-label">03/07</span>
+        </div>
+        <div class="chart-bar-group">
+          <div class="chart-bar new" style="height: 104px;"></div>
+          <span class="chart-label" style="color: var(--accent-amber);">今天</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Source posts timeline -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        源帖时间线
+      </div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot new"></div>
+          <div class="timeline-date">2026-03-08 · 今天新增</div>
+          <div class="timeline-title">"Why multi-agent revenue splitting is the unsolved problem in AI"</div>
+          <div class="timeline-meta">
+            <span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/></svg>
+              HN
+            </span>
+            <span>↑ 67</span>
+            <span>💬 23</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot new"></div>
+          <div class="timeline-date">2026-03-08 · 今天新增</div>
+          <div class="timeline-title">"Show HN: I built an agent marketplace — revenue split was the hardest part"</div>
+          <div class="timeline-meta">
+            <span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/></svg>
+              HN
+            </span>
+            <span>↑ 45</span>
+            <span>💬 12</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2026-03-07</div>
+          <div class="timeline-title">"AgentFlow API — debug and monetize multi-agent workflows"</div>
+          <div class="timeline-meta">
+            <span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/></svg>
+              ProductHunt
+            </span>
+            <span>↑ 156</span>
+            <span>💬 18</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2026-03-06</div>
+          <div class="timeline-title">"Frustrated with LangGraph costs — anyone solved per-agent billing?"</div>
+          <div class="timeline-meta">
+            <span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/></svg>
+              Reddit
+            </span>
+            <span>↑ 42</span>
+            <span>💬 15</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2026-03-05</div>
+          <div class="timeline-title">"Multi-agent systems need better observability — here's what I want"</div>
+          <div class="timeline-meta">
+            <span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/></svg>
+              Reddit
+            </span>
+            <span>↑ 31</span>
+            <span>💬 8</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2026-03-03</div>
+          <div class="timeline-title">"Building AI agents that pay each other — is this even possible?"</div>
+          <div class="timeline-meta">
+            <span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/></svg>
+              GitHub
+            </span>
+            <span>⭐ 12</span>
+            <span>💬 5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Platform breakdown -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        平台分布
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+        <div style="text-align: center; padding: 12px; background: var(--bg-elevated); border-radius: var(--radius-sm);">
+          <div style="font-size: 20px; font-weight: 700; color: var(--accent-orange); font-family: 'JetBrains Mono', monospace;">7</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Reddit</div>
+        </div>
+        <div style="text-align: center; padding: 12px; background: var(--bg-elevated); border-radius: var(--radius-sm);">
+          <div style="font-size: 20px; font-weight: 700; color: var(--accent-orange); font-family: 'JetBrains Mono', monospace;">6</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">HN</div>
+        </div>
+        <div style="text-align: center; padding: 12px; background: var(--bg-elevated); border-radius: var(--radius-sm);">
+          <div style="font-size: 20px; font-weight: 700; color: var(--accent-orange); font-family: 'JetBrains Mono', monospace;">3</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">ProductHunt</div>
+        </div>
+        <div style="text-align: center; padding: 12px; background: var(--bg-elevated); border-radius: var(--radius-sm);">
+          <div style="font-size: 20px; font-weight: 700; color: var(--accent-amber); font-family: 'JetBrains Mono', monospace;">2</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">GitHub <span style="color: var(--accent-amber); font-size: 10px;">NEW</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Collapsible sections
+  function toggleCollapsible(trigger) {
+    trigger.classList.toggle('open');
+    const body = trigger.nextElementSibling;
+    body.classList.toggle('open');
+  }
+
+  // Animate score bars on tab switch
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.score-bar').forEach(bar => {
+          const w = bar.style.width;
+          bar.style.width = '0%';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => { bar.style.width = w; });
+          });
+        });
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.scores-grid').forEach(g => observer.observe(g));
+</script>
+
+</body>
+</html>

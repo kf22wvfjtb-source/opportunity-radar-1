@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explore Page Prototype — OpportunityRadar</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #09090b;
+    --bg-subtle: #18181b;
+    --bg-hover: #1e1e22;
+    --bg-selected: #1a1a2e;
+    --border: #27272a;
+    --border-subtle: #1f1f23;
+    --text: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --accent: #3b82f6;
+    --accent-dim: #1e3a5f;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --sidebar-w: 220px;
+    --panel-divider: #27272a;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* === LAYOUT === */
+  .app {
+    display: flex;
+    height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .sidebar-logo {
+    padding: 16px 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .sidebar-logo .icon {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .sidebar-section {
+    padding: 8px 8px 4px;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .sidebar-nav {
+    list-style: none;
+    padding: 0 8px;
+  }
+  .sidebar-nav li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sidebar-nav li:hover { background: var(--bg-hover); color: var(--text); }
+  .sidebar-nav li.active {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+  .sidebar-nav li svg { width: 18px; height: 18px; opacity: 0.6; }
+  .sidebar-nav li.active svg { opacity: 1; }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* Top bar with search + filters */
+  .topbar {
+    padding: 16px 24px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .search-box {
+    flex: 1;
+    position: relative;
+  }
+  .search-box svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px; height: 18px;
+    color: var(--text-muted);
+  }
+  .search-box input {
+    width: 100%;
+    padding: 10px 14px 10px 42px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input::placeholder { color: var(--text-muted); }
+  .search-box input:focus { border-color: var(--accent); }
+
+  .result-count {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Filter row */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .filter-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .filter-chip:hover { border-color: var(--text-muted); color: var(--text); }
+  .filter-chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+  .filter-chip svg { width: 14px; height: 14px; }
+
+  .sort-select {
+    margin-left: auto;
+    padding: 5px 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+  .sort-select:focus { border-color: var(--accent); }
+
+  /* Content area: list + detail panel */
+  .content {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* Left: opportunity list */
+  .opp-list {
+    width: 480px;
+    min-width: 380px;
+    border-right: 1px solid var(--panel-divider);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .opp-list::-webkit-scrollbar { width: 4px; }
+  .opp-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .time-group {
+    padding: 10px 20px 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 2;
+  }
+  .time-group svg { width: 14px; height: 14px; }
+
+  .opp-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: background 0.12s;
+    border-bottom: 1px solid var(--border-subtle);
+    position: relative;
+  }
+  .opp-item:hover { background: var(--bg-hover); }
+  .opp-item.selected { background: var(--bg-selected); border-left: 2px solid var(--accent); padding-left: 18px; }
+
+  .opp-score {
+    font-size: 18px;
+    font-weight: 700;
+    min-width: 36px;
+    text-align: center;
+    line-height: 1.2;
+    padding-top: 2px;
+  }
+  .opp-score.high { color: var(--green); }
+  .opp-score.mid { color: var(--amber); }
+  .opp-score.low { color: var(--red); }
+
+  .opp-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .opp-title {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .opp-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .opp-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .opp-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .opp-date {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .opp-status {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .opp-status.starred { background: #1a1a2e; color: var(--accent); border: 1px solid #2a2a4e; }
+  .opp-status.new { background: #0a2a1a; color: var(--green); border: 1px solid #1a3a2a; }
+  .opp-status.skipped { background: #1a1a1a; color: var(--text-muted); border: 1px solid var(--border); }
+
+  .opp-trend {
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .opp-trend.rising { color: var(--green); }
+  .opp-trend.stable { color: var(--text-muted); }
+  .opp-trend.declining { color: var(--red); }
+
+  /* Right: detail panel */
+  .detail-panel {
+    flex: 1;
+    overflow-y: auto;
+    min-width: 0;
+  }
+  .detail-panel::-webkit-scrollbar { width: 4px; }
+  .detail-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .detail-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text-muted);
+    font-size: 14px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .detail-empty svg { width: 48px; height: 48px; opacity: 0.3; }
+
+  .detail-content {
+    padding: 28px 32px;
+    max-width: 720px;
+  }
+
+  .detail-header {
+    margin-bottom: 24px;
+  }
+  .detail-header-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .detail-score {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .detail-title {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    flex: 1;
+  }
+  .detail-oneliner {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .detail-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .detail-tag {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+
+  .detail-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .action-btn {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .action-btn:hover { border-color: var(--text-muted); color: var(--text); }
+  .action-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .action-btn.primary:hover { opacity: 0.9; }
+  .action-btn svg { width: 15px; height: 15px; }
+
+  /* Detail sections */
+  .detail-section {
+    margin-bottom: 24px;
+  }
+  .detail-section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .detail-section-title svg { width: 15px; height: 15px; }
+
+  .detail-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Score dimensions */
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .score-dim {
+    padding: 10px 14px;
+    background: var(--bg-subtle);
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+  }
+  .score-dim-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .score-dim-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .score-dim-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  .score-dim-value {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  /* User voices */
+  .voice-card {
+    padding: 12px 16px;
+    background: var(--bg-subtle);
+    border-left: 3px solid var(--border);
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    font-style: italic;
+  }
+  .voice-source {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-style: normal;
+  }
+
+  /* Competitors */
+  .competitor-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg-subtle);
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .competitor-name {
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 120px;
+  }
+  .competitor-gap {
+    font-size: 13px;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  /* TLDR */
+  .tldr-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tldr-item {
+    padding: 10px 14px;
+    background: var(--bg-subtle);
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+  }
+  .tldr-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .tldr-value {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  /* Source platforms */
+  .platform-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .platform-chip {
+    font-size: 12px;
+    padding: 4px 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text-muted);
+  }
+
+  /* Keyboard hints */
+  .kbd-hint {
+    position: fixed;
+    bottom: 16px;
+    right: 24px;
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .kbd-hint span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="icon">⊙</div>
+      OpportunityRadar
+    </div>
+    <div class="sidebar-section">我的空间</div>
+    <ul class="sidebar-nav">
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        今日简报
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+        我的机会
+      </li>
+      <li class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        探索
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+        数据源管理
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        流水线管理
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main content -->
+  <div class="main">
+    <!-- Top: search + filters -->
+    <div class="topbar">
+      <div class="search-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="搜索机会点… 支持语义搜索，如 &quot;AI Agent&quot;、&quot;开发者工具&quot;" />
+        </div>
+        <span class="result-count" id="resultCount">共 47 个机会</span>
+      </div>
+      <div class="filter-row">
+        <div class="filter-chip active" data-filter="all">全部</div>
+        <div class="filter-chip" data-filter="SaaS">SaaS</div>
+        <div class="filter-chip" data-filter="API">API 服务</div>
+        <div class="filter-chip" data-filter="Tool">开发者工具</div>
+        <div class="filter-chip" data-filter="Plugin">插件/扩展</div>
+        <div class="filter-chip" data-filter="Content">内容/社区</div>
+        <select class="sort-select" id="sortSelect">
+          <option value="score">按综合分排序</option>
+          <option value="date">按时间排序</option>
+          <option value="trend">按趋势排序</option>
+          <option value="match">按匹配度排序</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Content: list + detail -->
+    <div class="content">
+      <!-- Left: opportunity list -->
+      <div class="opp-list" id="oppList">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Right: detail panel -->
+      <div class="detail-panel" id="detailPanel">
+        <div class="detail-empty" id="detailEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>选择一个机会查看详情</span>
+          <span style="font-size:12px;color:var(--text-muted)">使用 ↑↓ 键快速浏览</span>
+        </div>
+        <div class="detail-content" id="detailContent" style="display:none">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Keyboard hints -->
+<div class="kbd-hint">
+  <span><span class="kbd">↑</span><span class="kbd">↓</span> 浏览</span>
+  <span><span class="kbd">Enter</span> 收藏</span>
+  <span><span class="kbd">/</span> 搜索</span>
+  <span><span class="kbd">Esc</span> 清除</span>
+</div>
+
+<script>
+// === MOCK DATA ===
+const opportunities = [
+  {
+    id: 1, score: 95, title: "AgentFlow: Multi-Agent Orchestration Hub with Native Revenue Sharing",
+    oneLiner: "A developer-first API platform that lets full-stack indie builders define, debug, and monetize multi-agent workflows via graph-based orchestration, real-time observability, and built-in per-call revenue-sharing — targeting the gap between raw LLM APIs and rigid enterprise platforms.",
+    category: "API 服务", status: "starred", date: "2026-03-08", trend: "rising",
+    painDesc: "Developers building multi-agent systems face a painful gap: raw LLM APIs require enormous boilerplate for agent coordination, while enterprise platforms (LangChain, CrewAI) are either too rigid or too complex. Indie builders and small teams want a middle ground — something that handles orchestration, observability, and monetization without vendor lock-in.",
+    voices: [
+      { quote: "I spent 3 weeks just building the coordination layer between my agents. I wish there was something like Stripe for agent orchestration.", source: "r/LocalLLaMA" },
+      { quote: "CrewAI is powerful but the learning curve is brutal. I just want to wire up 3 agents and see what happens.", source: "Hacker News" }
+    ],
+    scores: { pain: 8.5, market: 7.8, competition: 6.5, feasibility: 7.0, timing: 9.0, monetization: 8.2, preference: 9.5 },
+    competitors: [
+      { name: "LangGraph", gap: "Complex setup, no built-in monetization" },
+      { name: "CrewAI", gap: "Steep learning curve, limited debugging" },
+      { name: "AutoGen", gap: "Research-focused, not production-ready" }
+    ],
+    tldr: { pain: "Multi-agent coordination is a huge pain for indie devs", competition: "Existing tools are either too complex or too rigid", feasibility: "Graph-based orchestration is well-understood, ~4 week MVP", timing: "AI agent adoption accelerating rapidly in 2026", action: "Build a hosted orchestration API with pay-per-call pricing", monetization: "Usage-based API pricing + marketplace revenue share" },
+    platforms: ["Reddit", "Hacker News", "V2EX"],
+    relevanceType: "core_match", matchReason: "Strong alignment with your full-stack development skills and interest in AI/LLM tooling"
+  },
+  {
+    id: 2, score: 78, title: "Smart Invoice Generator for Stripe Users",
+    oneLiner: "SaaS founders need automated invoices from Stripe — current solutions are clunky, require too much manual setup, and don't handle international tax compliance well.",
+    category: "SaaS", status: "new", date: "2026-03-08", trend: "stable",
+    painDesc: "SaaS founders using Stripe for payments struggle with invoice generation. Stripe's built-in invoicing is basic, and third-party solutions require complex integrations. International tax compliance (VAT, GST) adds another layer of pain.",
+    voices: [
+      { quote: "I'm spending 2 hours every week manually fixing Stripe invoices for my EU customers.", source: "r/SaaS" },
+      { quote: "Why is it so hard to just auto-generate a proper invoice when Stripe processes a payment?", source: "Indie Hackers" }
+    ],
+    scores: { pain: 7.5, market: 8.0, competition: 5.5, feasibility: 8.5, timing: 6.5, monetization: 7.8, preference: 6.0 },
+    competitors: [
+      { name: "Stripe Invoicing", gap: "Basic features, poor tax handling" },
+      { name: "Chargebee", gap: "Expensive, overkill for small SaaS" }
+    ],
+    tldr: { pain: "Manual invoice fixing wastes hours weekly", competition: "Stripe native is too basic, alternatives are expensive", feasibility: "Stripe API is mature, ~3 week MVP", timing: "Growing with global SaaS expansion", action: "Build Stripe-native auto-invoicing with tax compliance", monetization: "Per-invoice or flat monthly SaaS fee" },
+    platforms: ["Reddit", "Indie Hackers"],
+    relevanceType: "adjacent", matchReason: "Aligns with your SaaS experience, but less with your core AI focus"
+  },
+  {
+    id: 3, score: 74, title: "Digital Identity Resilience Service for Tech Professionals",
+    oneLiner: "A service that provides backup identity verification, account monitoring, and human-supported appeal assistance for tech professionals whose livelihoods depend on platform accounts.",
+    category: "SaaS", status: "starred", date: "2026-03-07", trend: "rising",
+    painDesc: "Tech professionals increasingly depend on platform accounts (GitHub, cloud providers, app stores) for their livelihood. Account lockouts, false-positive fraud detection, and platform bans can be devastating with little recourse.",
+    voices: [
+      { quote: "Google disabled my account with 10 years of work. Support was a black hole. I almost lost my business.", source: "Hacker News" },
+      { quote: "My AWS account got locked due to a billing issue. It took 3 weeks to resolve. My startup nearly died.", source: "r/aws" }
+    ],
+    scores: { pain: 8.0, market: 6.5, competition: 8.0, feasibility: 5.5, timing: 7.0, monetization: 7.0, preference: 4.5 },
+    competitors: [
+      { name: "Manual backups", gap: "No monitoring or appeal support" },
+      { name: "Lawyers", gap: "Expensive, slow, not tech-specialized" }
+    ],
+    tldr: { pain: "Account lockouts can destroy tech careers/businesses", competition: "No dedicated solution exists", feasibility: "Complex: needs platform relationships and legal knowledge", timing: "Platform dependency increasing every year", action: "Start with monitoring + appeal templates for top 5 platforms", monetization: "Insurance-model monthly subscription" },
+    platforms: ["Hacker News", "Reddit"],
+    relevanceType: "discovery", matchReason: "Outside your usual focus, but high-pain emerging market"
+  },
+  {
+    id: 4, score: 88, title: "Universal MCP Server Registry & Marketplace",
+    oneLiner: "A centralized registry and marketplace for Model Context Protocol (MCP) servers, enabling one-click discovery, installation, and monetization of AI tool integrations.",
+    category: "开发者工具", status: "starred", date: "2026-03-07", trend: "rising",
+    painDesc: "The MCP ecosystem is exploding but discovering and installing MCP servers is fragmented. Developers search GitHub, blog posts, and Discord channels to find servers. No central registry exists for quality assurance, version management, or monetization.",
+    voices: [
+      { quote: "I've built 5 MCP servers but have no good way to distribute them. npm feels wrong for this.", source: "r/ClaudeAI" },
+      { quote: "Every week I find a new MCP server on Twitter that would have saved me hours. We need an awesome-list at minimum, ideally a proper registry.", source: "Hacker News" }
+    ],
+    scores: { pain: 7.8, market: 8.5, competition: 8.5, feasibility: 7.5, timing: 9.5, monetization: 8.0, preference: 9.0 },
+    competitors: [
+      { name: "GitHub search", gap: "No curation, quality signals, or install tooling" },
+      { name: "awesome-mcp-servers", gap: "Static list, no versioning or reviews" }
+    ],
+    tldr: { pain: "MCP server discovery is fragmented and painful", competition: "No real competitor — only GitHub and curated lists", feasibility: "Registry pattern well-understood, ~3 week MVP", timing: "MCP adoption in early explosive growth phase", action: "Launch registry with CLI install + quality scores", monetization: "Freemium: free for open-source, paid for private/commercial" },
+    platforms: ["Reddit", "Hacker News", "V2EX", "GitHub"],
+    relevanceType: "core_match", matchReason: "Perfect fit: you use MCP daily, understand the ecosystem, and have full-stack skills to build this"
+  },
+  {
+    id: 5, score: 71, title: "Automated PR Review Bot with Codebase Context",
+    oneLiner: "An AI-powered code review bot that understands your full codebase context, project conventions, and team patterns to provide meaningful PR reviews, not just linting.",
+    category: "开发者工具", status: "new", date: "2026-03-06", trend: "stable",
+    painDesc: "Existing AI code review tools treat each PR in isolation. They catch syntax issues but miss architectural problems, convention violations, and business logic errors that require understanding the broader codebase.",
+    voices: [
+      { quote: "Copilot reviews are useless — it just points out things my linter already catches.", source: "r/programming" },
+      { quote: "I want a reviewer that knows our codebase conventions and can say 'we usually handle errors this way'.", source: "Hacker News" }
+    ],
+    scores: { pain: 7.0, market: 7.5, competition: 4.0, feasibility: 6.5, timing: 8.0, monetization: 7.5, preference: 7.5 },
+    competitors: [
+      { name: "GitHub Copilot", gap: "No codebase context, superficial reviews" },
+      { name: "CodeRabbit", gap: "Better but still limited codebase understanding" },
+      { name: "Graphite", gap: "PR workflow tool, not deep review" }
+    ],
+    tldr: { pain: "AI reviews lack codebase context, miss what matters", competition: "Crowded space but no one nails full-context reviews", feasibility: "Needs RAG over codebase — moderate complexity", timing: "AI dev tools spending increasing rapidly", action: "Build GitHub App with repo indexing + contextual review", monetization: "Per-seat monthly subscription" },
+    platforms: ["Reddit", "Hacker News"],
+    relevanceType: "core_match", matchReason: "Directly relevant to your development workflow and AI interests"
+  },
+  {
+    id: 6, score: 65, title: "Niche Community Analytics Dashboard",
+    oneLiner: "A real-time analytics tool that monitors niche online communities (subreddits, Discord servers, forums) to surface trending topics, sentiment shifts, and emerging opportunities for builders.",
+    category: "SaaS", status: "skipped", date: "2026-03-06", trend: "declining",
+    painDesc: "Builders and marketers need to understand what their target communities are discussing, but manually monitoring multiple platforms is time-consuming. Existing social listening tools focus on big brands, not niche dev communities.",
+    voices: [
+      { quote: "I check 5 subreddits daily to find what people are complaining about. It takes an hour.", source: "r/SideProject" },
+    ],
+    scores: { pain: 6.0, market: 5.5, competition: 4.5, feasibility: 7.0, timing: 6.0, monetization: 5.5, preference: 5.0 },
+    competitors: [
+      { name: "Brandwatch", gap: "Enterprise-only, expensive, brand-focused" },
+      { name: "GummySearch", gap: "Reddit-only, limited analytics" }
+    ],
+    tldr: { pain: "Manual community monitoring is tedious", competition: "Enterprise tools exist but nothing for indie builders", feasibility: "Data collection is the main challenge", timing: "Moderate — community-led growth is trending", action: "Start with Reddit + HN analytics dashboard", monetization: "Freemium SaaS with premium filters" },
+    platforms: ["Reddit"],
+    relevanceType: "adjacent", matchReason: "Related to your data collection experience but overlaps with OpportunityRadar itself"
+  },
+  {
+    id: 7, score: 82, title: "LLM Cost Optimizer & Router",
+    oneLiner: "An intelligent proxy that routes LLM API calls to the optimal model based on task complexity, latency requirements, and cost constraints — automatically choosing between GPT-4, Claude, Gemini, DeepSeek, and open-source models.",
+    category: "API 服务", status: "new", date: "2026-03-05", trend: "rising",
+    painDesc: "Companies using LLMs are overspending because they route all requests to expensive models. A simple classification task doesn't need GPT-4, but manually implementing routing logic is complex and hard to maintain as models evolve.",
+    voices: [
+      { quote: "Our LLM bill went from $500 to $3000/month. Half those calls could use a cheaper model.", source: "r/MachineLearning" },
+      { quote: "I built a custom router but every time a new model drops I have to re-benchmark everything.", source: "Hacker News" }
+    ],
+    scores: { pain: 8.0, market: 8.5, competition: 5.0, feasibility: 7.0, timing: 9.0, monetization: 8.5, preference: 8.0 },
+    competitors: [
+      { name: "OpenRouter", gap: "Routing but no smart optimization" },
+      { name: "Martian", gap: "Early stage, limited model support" },
+      { name: "Manual routing", gap: "Hard to maintain, no auto-benchmarking" }
+    ],
+    tldr: { pain: "LLM costs exploding, most calls use overkill models", competition: "OpenRouter exists but doesn't optimize", feasibility: "Proxy pattern + benchmarking is well-understood", timing: "Model proliferation makes this more valuable every month", action: "Build intelligent proxy with auto-benchmarking per task type", monetization: "Percentage of cost savings or per-request fee" },
+    platforms: ["Reddit", "Hacker News", "V2EX"],
+    relevanceType: "core_match", matchReason: "You already have a fallback provider pattern — this is a natural extension"
+  },
+  {
+    id: 8, score: 59, title: "Open-source Vercel for Self-hosters",
+    oneLiner: "A self-hosted deployment platform with Vercel-like DX — git push to deploy, preview URLs, serverless functions — for teams who can't use cloud platforms due to compliance or cost.",
+    category: "开发者工具", status: "skipped", date: "2026-03-05", trend: "stable",
+    painDesc: "Teams that need self-hosted deployment (compliance, data sovereignty, cost) are stuck with complex Kubernetes setups or basic Docker Compose. They want Vercel's developer experience without vendor lock-in.",
+    voices: [
+      { quote: "We'd love to use Vercel but our healthcare data can't leave our infrastructure.", source: "r/selfhosted" }
+    ],
+    scores: { pain: 6.5, market: 7.0, competition: 3.5, feasibility: 4.0, timing: 6.5, monetization: 6.0, preference: 5.5 },
+    competitors: [
+      { name: "Coolify", gap: "Close but UX is rough, limited serverless" },
+      { name: "Dokku", gap: "Heroku-like but dated, no preview deploys" }
+    ],
+    tldr: { pain: "Self-hosted deployment DX is stuck in 2020", competition: "Coolify is close, hard to differentiate enough", feasibility: "Very complex — Kubernetes, networking, SSL, serverless runtime", timing: "Self-hosting trend growing but slowly", action: "Fork Coolify and add preview deploys + serverless", monetization: "Open core with paid enterprise features" },
+    platforms: ["Reddit", "Hacker News"],
+    relevanceType: "discovery", matchReason: "Interesting infrastructure challenge but high complexity"
+  },
+  {
+    id: 9, score: 84, title: "Prompt Engineering Playground with Version Control",
+    oneLiner: "A collaborative prompt IDE with built-in version control, A/B testing, regression detection, and cost tracking — replacing the spreadsheet-and-copy-paste workflow most teams use today.",
+    category: "开发者工具", status: "starred", date: "2026-03-04", trend: "stable",
+    painDesc: "Teams iterating on LLM prompts use a chaotic mix of Google Docs, Notion pages, and Jupyter notebooks. There's no version control, no way to A/B test prompt variations, and no regression detection when prompts are updated.",
+    voices: [
+      { quote: "Our prompt engineering workflow is literally copying prompts between Notion docs and hoping we don't break anything.", source: "r/ChatGPTCoding" },
+      { quote: "We need 'git for prompts' — something that tracks versions, diffs, and lets us roll back.", source: "Hacker News" }
+    ],
+    scores: { pain: 7.5, market: 8.0, competition: 5.5, feasibility: 8.0, timing: 8.5, monetization: 7.5, preference: 8.5 },
+    competitors: [
+      { name: "PromptLayer", gap: "Logging-focused, weak on version control" },
+      { name: "Langfuse", gap: "Observability, not prompt management" },
+      { name: "Braintrust", gap: "Enterprise-heavy, complex setup" }
+    ],
+    tldr: { pain: "Prompt management is chaos for most teams", competition: "Tools exist but none nail the full workflow", feasibility: "Git-like versioning + playground is achievable", timing: "Every company is building with LLMs now", action: "Build prompt IDE with git-like versioning + eval runner", monetization: "Team-based SaaS subscription" },
+    platforms: ["Reddit", "Hacker News", "V2EX"],
+    relevanceType: "core_match", matchReason: "You use Langfuse already, prompt management is a daily pain point"
+  },
+  {
+    id: 10, score: 52, title: "Freelancer CRM with Auto-Follow-up",
+    oneLiner: "A lightweight CRM built specifically for freelance developers — tracks leads, automates follow-ups, and integrates with Upwork/Fiverr/LinkedIn to centralize client communication.",
+    category: "SaaS", status: "new", date: "2026-03-04", trend: "declining",
+    painDesc: "Freelance developers juggle leads across multiple platforms with no unified system. Generic CRMs are overkill. They need something simple that understands the freelance workflow.",
+    voices: [
+      { quote: "I lost a $5k project because I forgot to follow up. I need something simpler than HubSpot.", source: "r/freelance" }
+    ],
+    scores: { pain: 5.5, market: 6.0, competition: 3.5, feasibility: 7.5, timing: 5.0, monetization: 5.0, preference: 3.0 },
+    competitors: [
+      { name: "HubSpot", gap: "Way too complex for solo freelancers" },
+      { name: "Bonsai", gap: "Proposal/invoice focused, weak on lead tracking" }
+    ],
+    tldr: { pain: "Freelancers lose leads without proper tracking", competition: "Big CRMs are overkill, freelance tools are incomplete", feasibility: "Standard SaaS, straightforward build", timing: "Freelance market growing but slowly", action: "Build minimal CRM with Upwork/LinkedIn integration", monetization: "Low-price monthly subscription ($10-20)" },
+    platforms: ["Reddit"],
+    relevanceType: "discovery", matchReason: "Low alignment with your interests and skills"
+  },
+  {
+    id: 11, score: 91, title: "Autonomous Codebase Migration Agent",
+    oneLiner: "An AI agent that automates large-scale codebase migrations (React class→hooks, JS→TS, Python 2→3, REST→GraphQL) with incremental PRs, test verification, and human-in-the-loop review.",
+    category: "开发者工具", status: "new", date: "2026-03-03", trend: "rising",
+    painDesc: "Large-scale codebase migrations are one of the most dreaded engineering tasks. They take months, are error-prone, and block feature development. Existing codemods handle simple syntax changes but can't reason about semantic transformations.",
+    voices: [
+      { quote: "Our React class→hooks migration has been 'in progress' for 8 months. It's soul-crushing.", source: "r/reactjs" },
+      { quote: "We estimated 2 weeks for our TS migration. We're on month 4.", source: "Hacker News" }
+    ],
+    scores: { pain: 9.0, market: 8.0, competition: 7.5, feasibility: 6.0, timing: 9.5, monetization: 9.0, preference: 8.5 },
+    competitors: [
+      { name: "jscodeshift", gap: "AST transforms only, no semantic understanding" },
+      { name: "Grit.io", gap: "Pattern-based, limited AI reasoning" },
+      { name: "Codemod.com", gap: "Community codemods, not autonomous agents" }
+    ],
+    tldr: { pain: "Codebase migrations are months-long nightmares", competition: "Codemods exist but can't handle complex migrations", feasibility: "Needs strong AST + LLM hybrid approach", timing: "AI coding agents are the hottest category in 2026", action: "Start with JS→TS migration agent, expand to others", monetization: "Per-migration pricing or enterprise license" },
+    platforms: ["Reddit", "Hacker News", "GitHub", "V2EX"],
+    relevanceType: "core_match", matchReason: "Deep alignment with your coding agent interests and TypeScript expertise"
+  },
+  {
+    id: 12, score: 69, title: "API Uptime & Performance Comparison Platform",
+    oneLiner: "An independent platform that continuously monitors and compares the uptime, latency, and reliability of popular APIs (LLM providers, payment gateways, auth services) with transparent, real-time dashboards.",
+    category: "SaaS", status: "new", date: "2026-03-03", trend: "stable",
+    painDesc: "Developers choosing between API providers have no independent reliability data. Status pages are self-reported and meaningless. Real performance varies by region and time of day.",
+    voices: [
+      { quote: "OpenAI's status page says 'operational' while my requests are timing out. I need real data.", source: "r/OpenAI" }
+    ],
+    scores: { pain: 6.5, market: 7.0, competition: 6.0, feasibility: 7.5, timing: 7.0, monetization: 6.5, preference: 5.5 },
+    competitors: [
+      { name: "DownDetector", gap: "User-reported, no API-level metrics" },
+      { name: "IsDown", gap: "Status page aggregator, no performance data" }
+    ],
+    tldr: { pain: "No independent API reliability data exists", competition: "Status aggregators but no real benchmarking", feasibility: "Multi-region monitoring infra needed", timing: "API-first architecture makes this increasingly valuable", action: "Start with LLM API comparison dashboard", monetization: "Freemium: free dashboard, paid alerts & API access" },
+    platforms: ["Reddit", "Hacker News"],
+    relevanceType: "adjacent", matchReason: "Interesting SaaS play, moderate alignment with your skills"
+  }
+];
+
+// === STATE ===
+let selectedId = null;
+let activeFilter = 'all';
+let sortBy = 'score';
+let searchQuery = '';
+
+// === RENDER FUNCTIONS ===
+function getScoreClass(score) {
+  if (score >= 70) return 'high';
+  if (score >= 40) return 'mid';
+  return 'low';
+}
+
+function getScoreColor(score) {
+  if (score >= 7) return 'var(--green)';
+  if (score >= 4) return 'var(--amber)';
+  return 'var(--red)';
+}
+
+function getTrendIcon(trend) {
+  if (trend === 'rising') return '↑ 上升';
+  if (trend === 'stable') return '→ 稳定';
+  return '↓ 下降';
+}
+
+function getStatusLabel(status) {
+  const map = { starred: '已收藏', new: '新发现', skipped: '已跳过' };
+  return map[status] || status;
+}
+
+function getRelevanceLabel(type) {
+  const map = { core_match: '核心匹配', adjacent: '相关领域', discovery: '新发现' };
+  return map[type] || type;
+}
+
+function filterAndSort() {
+  let list = [...opportunities];
+
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(o =>
+      o.title.toLowerCase().includes(q) ||
+      o.oneLiner.toLowerCase().includes(q) ||
+      o.category.toLowerCase().includes(q) ||
+      o.painDesc.toLowerCase().includes(q)
+    );
+  }
+
+  if (activeFilter !== 'all') {
+    list = list.filter(o => o.category.includes(activeFilter));
+  }
+
+  list.sort((a, b) => {
+    if (sortBy === 'score') return b.score - a.score;
+    if (sortBy === 'date') return new Date(b.date) - new Date(a.date);
+    if (sortBy === 'trend') {
+      const order = { rising: 0, stable: 1, declining: 2 };
+      return order[a.trend] - order[b.trend];
+    }
+    if (sortBy === 'match') return b.scores.preference - a.scores.preference;
+    return 0;
+  });
+
+  return list;
+}
+
+function renderList() {
+  const list = filterAndSort();
+  const container = document.getElementById('oppList');
+
+  document.getElementById('resultCount').textContent = `共 ${list.length} 个机会`;
+
+  if (list.length === 0) {
+    container.innerHTML = `
+      <div style="padding:40px 20px;text-align:center;color:var(--text-muted)">
+        <p>没有找到匹配的机会</p>
+        <p style="font-size:12px;margin-top:4px">试试其他搜索词或清除筛选条件</p>
+      </div>`;
+    return;
+  }
+
+  // Group by date
+  const today = '2026-03-08';
+  const weekAgo = '2026-03-01';
+
+  const thisWeek = list.filter(o => o.date >= weekAgo);
+  const earlier = list.filter(o => o.date < weekAgo);
+
+  let html = '';
+
+  if (thisWeek.length > 0) {
+    html += `<div class="time-group">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      本周 · ${thisWeek.length} 个
+    </div>`;
+    thisWeek.forEach(o => { html += renderOppItem(o); });
+  }
+
+  if (earlier.length > 0) {
+    html += `<div class="time-group">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      更早 · ${earlier.length} 个
+    </div>`;
+    earlier.forEach(o => { html += renderOppItem(o); });
+  }
+
+  container.innerHTML = html;
+
+  // Bind clicks
+  container.querySelectorAll('.opp-item').forEach(el => {
+    el.addEventListener('click', () => selectItem(parseInt(el.dataset.id)));
+  });
+
+  // Re-select if previously selected
+  if (selectedId) {
+    const el = container.querySelector(`[data-id="${selectedId}"]`);
+    if (el) el.classList.add('selected');
+  }
+}
+
+function renderOppItem(o) {
+  const selected = o.id === selectedId ? 'selected' : '';
+  return `
+    <div class="opp-item ${selected}" data-id="${o.id}">
+      <div class="opp-score ${getScoreClass(o.score)}">${o.score}</div>
+      <div class="opp-body">
+        <div class="opp-title">${o.title}</div>
+        <div class="opp-desc">${o.oneLiner}</div>
+        <div class="opp-meta">
+          <span class="opp-tag">${o.category}</span>
+          <span class="opp-status ${o.status}">${getStatusLabel(o.status)}</span>
+          <span class="opp-trend ${o.trend}">${getTrendIcon(o.trend)}</span>
+          <span class="opp-date">${o.date}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function selectItem(id) {
+  selectedId = id;
+  renderList();
+  renderDetail();
+}
+
+function renderDetail() {
+  const empty = document.getElementById('detailEmpty');
+  const content = document.getElementById('detailContent');
+
+  if (!selectedId) {
+    empty.style.display = 'flex';
+    content.style.display = 'none';
+    return;
+  }
+
+  const o = opportunities.find(x => x.id === selectedId);
+  if (!o) return;
+
+  empty.style.display = 'none';
+  content.style.display = 'block';
+
+  const scoreDims = [
+    { label: '痛点', key: 'pain' },
+    { label: '市场', key: 'market' },
+    { label: '竞争', key: 'competition' },
+    { label: '可行性', key: 'feasibility' },
+    { label: '时机', key: 'timing' },
+    { label: '变现', key: 'monetization' },
+  ];
+
+  content.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-header-top">
+        <div class="detail-score ${getScoreClass(o.score)}">${o.score}</div>
+        <div>
+          <div class="detail-title">${o.title}</div>
+        </div>
+      </div>
+      <div class="detail-oneliner">${o.oneLiner}</div>
+      <div class="detail-tags">
+        <span class="detail-tag">${o.category}</span>
+        <span class="detail-tag">${getRelevanceLabel(o.relevanceType)}</span>
+        <span class="detail-tag opp-trend ${o.trend}">${getTrendIcon(o.trend)}</span>
+        ${o.platforms.map(p => `<span class="detail-tag">${p}</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="detail-actions">
+      <button class="action-btn primary" onclick="toggleStar(${o.id})">
+        <svg viewBox="0 0 24 24" fill="${o.status === 'starred' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        ${o.status === 'starred' ? '已收藏' : '收藏'}
+      </button>
+      <button class="action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        跳过
+      </button>
+      <button class="action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        分享
+      </button>
+    </div>
+
+    <!-- Match reason -->
+    <div class="detail-section">
+      <div class="detail-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        个人匹配
+      </div>
+      <div class="detail-text">${o.matchReason}</div>
+    </div>
+
+    <!-- Score dimensions -->
+    <div class="detail-section">
+      <div class="detail-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        维度评分
+      </div>
+      <div class="score-grid">
+        ${scoreDims.map(d => `
+          <div class="score-dim">
+            <div class="score-dim-label">${d.label}</div>
+            <div class="score-dim-value" style="color:${getScoreColor(o.scores[d.key])}">${o.scores[d.key].toFixed(1)}</div>
+            <div class="score-dim-bar"><div class="score-dim-fill" style="width:${o.scores[d.key] * 10}%;background:${getScoreColor(o.scores[d.key])}"></div></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- Pain description -->
+    <div class="detail-section">
+      <div class="detail-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        痛点分析
+      </div>
+      <div class="detail-text">${o.painDesc}</div>
+    </div>
+
+    <!-- User voices -->
+    <div class="detail-section">
+      <div class="detail-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        用户声音
+      </div>
+      ${o.voices.map(v => `
+        <div class="voice-card">
+          "${v.quote}"
+          <div class="voice-source">— ${v.source}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- Competitors -->
+    <div class="detail-section">
+      <div class="detail-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        竞品分析
+      </div>
+      ${o.competitors.map(c => `
+        <div class="competitor-row">
+          <span class="competitor-name">${c.name}</span>
+          <span class="competitor-gap">${c.gap}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- TLDR -->
+    <div class="detail-section">
+      <div class="detail-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        速览
+      </div>
+      <div class="tldr-grid">
+        <div class="tldr-item"><div class="tldr-label">痛点</div><div class="tldr-value">${o.tldr.pain}</div></div>
+        <div class="tldr-item"><div class="tldr-label">竞争</div><div class="tldr-value">${o.tldr.competition}</div></div>
+        <div class="tldr-item"><div class="tldr-label">可行性</div><div class="tldr-value">${o.tldr.feasibility}</div></div>
+        <div class="tldr-item"><div class="tldr-label">时机</div><div class="tldr-value">${o.tldr.timing}</div></div>
+        <div class="tldr-item"><div class="tldr-label">行动建议</div><div class="tldr-value">${o.tldr.action}</div></div>
+        <div class="tldr-item"><div class="tldr-label">变现模式</div><div class="tldr-value">${o.tldr.monetization}</div></div>
+      </div>
+    </div>
+
+    <!-- Source platforms -->
+    <div class="detail-section">
+      <div class="detail-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        来源平台
+      </div>
+      <div class="platform-chips">
+        ${o.platforms.map(p => `<span class="platform-chip">${p}</span>`).join('')}
+      </div>
+    </div>
+  `;
+
+  // Scroll detail panel to top
+  document.getElementById('detailPanel').scrollTop = 0;
+}
+
+function toggleStar(id) {
+  const o = opportunities.find(x => x.id === id);
+  if (o) {
+    o.status = o.status === 'starred' ? 'new' : 'starred';
+    renderList();
+    renderDetail();
+  }
+}
+
+// === EVENT HANDLERS ===
+// Search
+const searchInput = document.getElementById('searchInput');
+let searchTimeout;
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    searchQuery = searchInput.value;
+    renderList();
+  }, 200);
+});
+
+// Filter chips
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilter = chip.dataset.filter;
+    renderList();
+  });
+});
+
+// Sort
+document.getElementById('sortSelect').addEventListener('change', e => {
+  sortBy = e.target.value;
+  renderList();
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== searchInput) {
+    e.preventDefault();
+    searchInput.focus();
+    return;
+  }
+  if (e.key === 'Escape') {
+    searchInput.value = '';
+    searchQuery = '';
+    searchInput.blur();
+    renderList();
+    return;
+  }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const list = filterAndSort();
+    if (list.length === 0) return;
+
+    const currentIdx = list.findIndex(o => o.id === selectedId);
+    let newIdx;
+    if (e.key === 'ArrowDown') {
+      newIdx = currentIdx < list.length - 1 ? currentIdx + 1 : 0;
+    } else {
+      newIdx = currentIdx > 0 ? currentIdx - 1 : list.length - 1;
+    }
+    selectItem(list[newIdx].id);
+
+    // Scroll into view
+    const el = document.querySelector(`[data-id="${list[newIdx].id}"]`);
+    if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  if (e.key === 'Enter' && selectedId && document.activeElement !== searchInput) {
+    toggleStar(selectedId);
+  }
+});
+
+// === INIT ===
+renderList();
+// Auto-select first item
+selectItem(opportunities[0].id);
+</script>
+</body>
+</html>

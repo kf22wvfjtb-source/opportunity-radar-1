@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personalization V2 - Fusion Design</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    background: #09090b;
+    color: #fafafa;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ====== Page Layout (simulating settings page) ====== */
+  .settings-layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    max-width: 1200px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+
+  .settings-sidebar {
+    padding: 32px 16px;
+    border-right: 1px solid #1a1a1e;
+  }
+
+  .settings-sidebar h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    padding: 0 12px;
+  }
+
+  .settings-sidebar .subtitle {
+    font-size: 13px;
+    color: #52525b;
+    margin-bottom: 24px;
+    padding: 0 12px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #71717a;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+
+  .nav-item:hover { color: #a1a1aa; background: #18181b; }
+  .nav-item.active { color: #fafafa; background: #18181b; }
+  .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .settings-content {
+    padding: 32px 48px;
+    max-width: 820px;
+  }
+
+  /* ====== Section 1: AI Understanding Summary ====== */
+  .understanding-section {
+    margin-bottom: 40px;
+  }
+
+  .understanding-card {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  /* Subtle gradient border effect */
+  .understanding-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    padding: 1px;
+    background: linear-gradient(135deg, #f59e0b33, #3b82f633, #10b98133);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .understanding-inner {
+    background: linear-gradient(135deg, #18181b 0%, #1a1520 50%, #18181b 100%);
+    padding: 28px 32px;
+    border-radius: 20px;
+  }
+
+  .understanding-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .understanding-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .understanding-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f59e0b22, #f59e0b11);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .understanding-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .understanding-header .edit-link {
+    font-size: 13px;
+    color: #71717a;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 6px;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+
+  .understanding-header .edit-link:hover {
+    color: #a1a1aa;
+    border-color: #27272a;
+    background: #27272a44;
+  }
+
+  .understanding-body {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #a1a1aa;
+    position: relative;
+  }
+
+  .understanding-body .highlight {
+    color: #fbbf24;
+    font-weight: 500;
+  }
+
+  .understanding-body .anti-highlight {
+    color: #71717a;
+    text-decoration: line-through;
+    text-decoration-color: #52525b;
+  }
+
+  .understanding-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #27272a33;
+    font-size: 12px;
+    color: #52525b;
+  }
+
+  .understanding-meta .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ====== Understanding Depth Meter (inline) ====== */
+  .depth-meter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: #111114;
+  }
+
+  .depth-label {
+    font-size: 12px;
+    color: #71717a;
+    white-space: nowrap;
+  }
+
+  .depth-bar-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .depth-bar {
+    flex: 1;
+    height: 6px;
+    background: #27272a;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .depth-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    width: 50%;
+    transition: width 1.5s ease;
+    position: relative;
+  }
+
+  .depth-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -1px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 8px #f59e0b88;
+  }
+
+  .depth-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f59e0b;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .depth-hint {
+    font-size: 11px;
+    color: #52525b;
+    margin-top: 6px;
+    padding-left: 18px;
+  }
+
+  /* ====== Section 2: Memory Facts ====== */
+  .memory-section {
+    margin-bottom: 40px;
+  }
+
+  .memory-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .memory-section-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .memory-count {
+    font-size: 12px;
+    font-weight: 500;
+    color: #71717a;
+    background: #27272a;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .memory-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .memory-action-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #27272a;
+    background: transparent;
+    color: #71717a;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .memory-action-btn:hover { border-color: #3f3f46; color: #a1a1aa; }
+  .memory-action-btn.danger:hover { border-color: #7f1d1d; color: #ef4444; }
+
+  /* Memory Category Group */
+  .memory-group {
+    margin-bottom: 24px;
+  }
+
+  .memory-group-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  .memory-group-label .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .memory-group-label .dot.amber { background: #f59e0b; }
+  .memory-group-label .dot.blue { background: #3b82f6; }
+  .memory-group-label .dot.green { background: #10b981; }
+  .memory-group-label .dot.red { background: #ef4444; }
+
+  .memory-group-label span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #52525b;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Individual Memory Item */
+  .memory-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-bottom: 4px;
+    transition: all 0.15s;
+    cursor: default;
+    position: relative;
+    group: memory;
+  }
+
+  .memory-item:hover {
+    background: #18181b;
+  }
+
+  .memory-item:hover .memory-item-actions {
+    opacity: 1;
+  }
+
+  .memory-item:hover .memory-meta-right {
+    opacity: 0;
+  }
+
+  /* Priority indicator (ChatGPT-inspired active/dormant) */
+  .memory-priority {
+    width: 3px;
+    height: 100%;
+    min-height: 20px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+
+  .memory-priority.high { background: #f59e0b; }
+  .memory-priority.medium { background: #f59e0b66; }
+  .memory-priority.low { background: #27272a; }
+
+  .memory-item-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .memory-item-text {
+    font-size: 14px;
+    color: #d4d4d8;
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+
+  .memory-item-text.dormant {
+    color: #71717a;
+  }
+
+  .memory-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: #52525b;
+  }
+
+  .memory-source-tag {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .memory-source-tag.learned { background: #422006; color: #fbbf24; }
+  .memory-source-tag.stated { background: #172554; color: #60a5fa; }
+  .memory-source-tag.onboarding { background: #052e16; color: #4ade80; }
+
+  .memory-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+
+  /* Confidence mini visualization */
+  .confidence-dots {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .confidence-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+  }
+
+  .confidence-dot.filled { background: #f59e0b; }
+  .confidence-dot.empty { background: #27272a; }
+
+  /* Hover actions */
+  .memory-item-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .memory-item-action {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #52525b;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .memory-item-action:hover { background: #27272a; color: #a1a1aa; }
+  .memory-item-action.danger:hover { background: #450a0a; color: #ef4444; }
+
+  /* Add Memory Input */
+  .add-memory-container {
+    margin-top: 16px;
+    position: relative;
+  }
+
+  .add-memory-input {
+    width: 100%;
+    padding: 14px 18px;
+    padding-right: 90px;
+    border-radius: 12px;
+    border: 1px solid #27272a;
+    background: #111114;
+    color: #fafafa;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .add-memory-input::placeholder { color: #3f3f46; }
+
+  .add-memory-input:focus {
+    border-color: #f59e0b44;
+    box-shadow: 0 0 0 3px #f59e0b11;
+  }
+
+  .add-memory-submit {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #27272a;
+    color: #a1a1aa;
+    border: none;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .add-memory-submit:hover { background: #3f3f46; color: #fafafa; }
+
+  /* ====== Section 3: Personalization Impact ====== */
+  .impact-section {
+    margin-bottom: 40px;
+  }
+
+  .impact-section h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .impact-card {
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid #27272a;
+    background: #18181b;
+  }
+
+  .impact-examples {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .impact-example {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #111114;
+    transition: all 0.2s;
+  }
+
+  .impact-example:hover {
+    background: #141418;
+  }
+
+  .impact-arrow {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f59e0b11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .impact-content {
+    flex: 1;
+  }
+
+  .impact-because {
+    font-size: 12px;
+    color: #71717a;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .impact-because .memory-ref {
+    color: #f59e0b;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .impact-because .memory-ref:hover {
+    text-decoration: underline;
+  }
+
+  .impact-result {
+    font-size: 14px;
+    color: #d4d4d8;
+    line-height: 1.5;
+  }
+
+  .impact-result .boosted {
+    color: #4ade80;
+    font-weight: 500;
+  }
+
+  .impact-result .suppressed {
+    color: #71717a;
+  }
+
+  .impact-empty {
+    text-align: center;
+    padding: 32px;
+    color: #3f3f46;
+    font-size: 14px;
+  }
+
+  .impact-empty .icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+
+  /* ====== Section 4: Self Description ====== */
+  .description-section {
+    margin-bottom: 40px;
+  }
+
+  .description-section h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .description-hint {
+    font-size: 13px;
+    color: #52525b;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .description-textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid #27272a;
+    background: #111114;
+    color: #fafafa;
+    font-size: 14px;
+    font-family: inherit;
+    line-height: 1.7;
+    outline: none;
+    resize: vertical;
+    transition: all 0.2s;
+  }
+
+  .description-textarea::placeholder { color: #3f3f46; }
+
+  .description-textarea:focus {
+    border-color: #f59e0b44;
+    box-shadow: 0 0 0 3px #f59e0b11;
+  }
+
+  .description-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .description-footer .hint {
+    font-size: 12px;
+    color: #3f3f46;
+  }
+
+  .save-btn {
+    padding: 8px 20px;
+    border-radius: 8px;
+    background: #fafafa;
+    color: #09090b;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .save-btn:hover { background: #e4e4e7; }
+
+  /* ====== Divider ====== */
+  .section-divider {
+    height: 1px;
+    background: #1a1a1e;
+    margin: 32px 0;
+  }
+
+  /* ====== Animations ====== */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .understanding-section { animation: fadeIn 0.5s ease; }
+  .memory-section { animation: fadeIn 0.5s ease 0.1s both; }
+  .impact-section { animation: fadeIn 0.5s ease 0.2s both; }
+  .description-section { animation: fadeIn 0.5s ease 0.3s both; }
+
+  /* ====== Tooltip ====== */
+  .tooltip-wrapper {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .tooltip-text {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #27272a;
+    color: #d4d4d8;
+    font-size: 11px;
+    white-space: nowrap;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .tooltip-wrapper:hover .tooltip-text {
+    display: block;
+  }
+
+  /* ====== Scrollbar ====== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+</style>
+</head>
+<body>
+
+<div class="settings-layout">
+  <!-- Sidebar -->
+  <div class="settings-sidebar">
+    <h1>设置</h1>
+    <p class="subtitle">管理你的偏好</p>
+
+    <div class="nav-item"><span class="nav-icon">👤</span> 账号</div>
+    <div class="nav-item"><span class="nav-icon">📡</span> 数据源</div>
+    <div class="nav-item active"><span class="nav-icon">✦</span> 个性化</div>
+    <div class="nav-item"><span class="nav-icon">⏰</span> 分析与通知</div>
+    <div class="nav-item"><span class="nav-icon">📊</span> 系统状态</div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="settings-content">
+
+    <!-- ====== Section 1: AI Understanding Summary ====== -->
+    <div class="understanding-section">
+      <div class="understanding-card">
+        <div class="understanding-inner">
+          <div class="understanding-header">
+            <div class="understanding-header-left">
+              <div class="understanding-icon">✦</div>
+              <h2>系统对你的理解</h2>
+            </div>
+            <span class="edit-link">编辑</span>
+          </div>
+          <div class="understanding-body">
+            你是一位<span class="highlight">全栈独立开发者</span>，主要技术栈是 React + Python。你正在寻找适合一个人做的 <span class="highlight">Side Project 机会</span>，偏好 <span class="highlight">B2B SaaS</span> 方向，特别关注面向中小企业的工具类产品。你倾向于有<span class="highlight">明确商业模式和付费意愿</span>的机会，喜欢在多个社区（Reddit + HN）同时被讨论的热门话题。你对 <span class="highlight">AI 辅助编程</span>和<span class="highlight">浏览器插件</span>方向持开放态度，但<span class="anti-highlight">对纯移动端 App 不感兴趣</span>。
+          </div>
+          <div class="understanding-meta">
+            <span class="meta-item">📝 基于 10 条记忆合成</span>
+            <span class="meta-item">🕐 3 小时前更新</span>
+            <span class="meta-item">📊 v1</span>
+          </div>
+
+          <!-- Depth Meter (inline) -->
+          <div class="depth-meter">
+            <span class="depth-label">理解深度</span>
+            <div class="depth-bar-container">
+              <div class="depth-bar">
+                <div class="depth-bar-fill" style="width: 50%"></div>
+              </div>
+              <span class="depth-value">50%</span>
+            </div>
+          </div>
+          <div class="depth-hint">再提供 10 条反馈即可达到完整个性化，持续互动让推荐越来越精准</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== Section 2: Memory Facts ====== -->
+    <div class="memory-section">
+      <div class="memory-section-header">
+        <h2>
+          记忆
+          <span class="memory-count">10</span>
+        </h2>
+        <div class="memory-actions">
+          <button class="memory-action-btn danger">清除全部</button>
+        </div>
+      </div>
+
+      <!-- Interest Group -->
+      <div class="memory-group">
+        <div class="memory-group-label">
+          <div class="dot amber"></div>
+          <span>兴趣领域</span>
+        </div>
+
+        <div class="memory-item">
+          <div class="memory-priority high"></div>
+          <div class="memory-item-content">
+            <div class="memory-item-text">对 B2B SaaS 产品有强烈兴趣，特别是面向中小企业的工具</div>
+            <div class="memory-item-meta">
+              <span class="memory-source-tag learned">从反馈学习</span>
+              <span>5 次印证 · 3天前</span>
+            </div>
+          </div>
+          <div class="memory-meta-right">
+            <div class="tooltip-wrapper">
+              <div class="confidence-dots">
+                <div class="confidence-dot filled"></div>
+                <div class="confidence-dot filled"></div>
+                <div class="confidence-dot filled"></div>
+                <div class="confidence-dot filled"></div>
+                <div class="confidence-dot empty"></div>
+              </div>
+              <span class="tooltip-text">置信度: 高 (5次印证)</span>
+            </div>
+          </div>
+          <div class="memory-item-actions">
+            <button class="memory-item-action danger" title="删除">✕</button>
+          </div>
+        </div>
+
+        <div class="memory-item">
+          <div class="memory-priority high"></div>
+          <div class="memory-item-content">
+            <div class="memory-item-text">关注 AI 应用方向，特别是 AI 辅助编程和自动化</div>
+            <div class="memory-item-meta">
+              <span class="memory-source-tag learned">从反馈学习</span>
+              <span>4 次印证 · 3天前</span>
+            </div>
+          </div>
+          <div class="memory-meta-right">
+            <div class="confidence-dots">
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot empty"></div>
+            </div>
+          </div>
+          <div class="memory-item-actions">
+            <button class="memory-item-action danger" title="删除">✕</button>
+          </div>
+        </div>
+
+        <div class="memory-item">
+          <div class="memory-priority medium"></div>
+          <div class="memory-item-content">
+            <div class="memory-item-text">对浏览器插件类产品持开放态度</div>
+            <div class="memory-item-meta">
+              <span class="memory-source-tag learned">从反馈学习</span>
+              <span>2 次印证 · 3天前</span>
+            </div>
+          </div>
+          <div class="memory-meta-right">
+            <div class="confidence-dots">
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot empty"></div>
+              <div class="confidence-dot empty"></div>
+              <div class="confidence-dot empty"></div>
+            </div>
+          </div>
+          <div class="memory-item-actions">
+            <button class="memory-item-action danger" title="删除">✕</button>
+          </div>
+        </div>
+
+        <div class="memory-item">
+          <div class="memory-priority medium"></div>
+          <div class="memory-item-content">
+            <div class="memory-item-text">对开发者工具和 CLI 工具类产品感兴趣</div>
+            <div class="memory-item-meta">
+              <span class="memory-source-tag learned">从反馈学习</span>
+              <span>2 次印证 · 3天前</span>
+            </div>
+          </div>
+          <div class="memory-meta-right">
+            <div class="confidence-dots">
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot empty"></div>
+              <div class="confidence-dot empty"></div>
+              <div class="confidence-dot empty"></div>
+            </div>
+          </div>
+          <div class="memory-item-actions">
+            <button class="memory-item-action danger" title="删除">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preference Group -->
+      <div class="memory-group">
+        <div class="memory-group-label">
+          <div class="dot blue"></div>
+          <span>偏好特征</span>
+        </div>
+
+        <div class="memory-item">
+          <div class="memory-priority high"></div>
+          <div class="memory-item-content">
+            <div class="memory-item-text">偏好有明确商业模式和付费意愿的机会</div>
+            <div class="memory-item-meta">
+              <span class="memory-source-tag learned">从反馈学习</span>
+              <span>4 次印证 · 3天前</span>
+            </div>
+          </div>
+          <div class="memory-meta-right">
+            <div class="confidence-dots">
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot empty"></div>
+            </div>
+          </div>
+          <div class="memory-item-actions">
+            <button class="memory-item-action danger" title="删除">✕</button>
+          </div>
+        </div>
+
+        <div class="memory-item">
+          <div class="memory-priority medium"></div>
+          <div class="memory-item-content">
+            <div class="memory-item-text">喜欢有跨平台讨论热度的机会（Reddit + HN 同时出现）</div>
+            <div class="memory-item-meta">
+              <span class="memory-source-tag learned">从反馈学习</span>
+              <span>3 次印证 · 3天前</span>
+            </div>
+          </div>
+          <div class="memory-meta-right">
+            <div class="confidence-dots">
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot empty"></div>
+              <div class="confidence-dot empty"></div>
+            </div>
+          </div>
+          <div class="memory-item-actions">
+            <button class="memory-item-action danger" title="删除">✕</button>
+          </div>
+        </div>
+
+        <div class="memory-item">
+          <div class="memory-priority medium"></div>
+          <div class="memory-item-content">
+            <div class="memory-item-text">倾向技术复杂度适中、一个人能完成 MVP 的项目</div>
+            <div class="memory-item-meta">
+              <span class="memory-source-tag learned">从反馈学习</span>
+              <span>3 次印证 · 3天前</span>
+            </div>
+          </div>
+          <div class="memory-meta-right">
+            <div class="confidence-dots">
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot empty"></div>
+              <div class="confidence-dot empty"></div>
+            </div>
+          </div>
+          <div class="memory-item-actions">
+            <button class="memory-item-action danger" title="删除">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Background Group -->
+      <div class="memory-group">
+        <div class="memory-group-label">
+          <div class="dot green"></div>
+          <span>技能背景</span>
+        </div>
+
+        <div class="memory-item">
+          <div class="memory-priority high"></div>
+          <div class="memory-item-content">
+            <div class="memory-item-text">有全栈开发经验，熟悉 React 和 Python</div>
+            <div class="memory-item-meta">
+              <span class="memory-source-tag onboarding">初始设置</span>
+              <span>用户确认</span>
+            </div>
+          </div>
+          <div class="memory-meta-right">
+            <div class="confidence-dots">
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+            </div>
+          </div>
+          <div class="memory-item-actions">
+            <button class="memory-item-action danger" title="删除">✕</button>
+          </div>
+        </div>
+
+        <div class="memory-item">
+          <div class="memory-priority high"></div>
+          <div class="memory-item-content">
+            <div class="memory-item-text">独立开发者，寻找 Side Project 机会</div>
+            <div class="memory-item-meta">
+              <span class="memory-source-tag onboarding">初始设置</span>
+              <span>用户确认</span>
+            </div>
+          </div>
+          <div class="memory-meta-right">
+            <div class="confidence-dots">
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+            </div>
+          </div>
+          <div class="memory-item-actions">
+            <button class="memory-item-action danger" title="删除">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anti-patterns Group -->
+      <div class="memory-group">
+        <div class="memory-group-label">
+          <div class="dot red"></div>
+          <span>排除项</span>
+        </div>
+
+        <div class="memory-item">
+          <div class="memory-priority low"></div>
+          <div class="memory-item-content">
+            <div class="memory-item-text dormant">不太感兴趣纯移动端 App 开发</div>
+            <div class="memory-item-meta">
+              <span class="memory-source-tag stated">你说的</span>
+              <span>用户声明</span>
+            </div>
+          </div>
+          <div class="memory-meta-right">
+            <div class="confidence-dots">
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+              <div class="confidence-dot filled"></div>
+            </div>
+          </div>
+          <div class="memory-item-actions">
+            <button class="memory-item-action danger" title="删除">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Memory -->
+      <div class="add-memory-container">
+        <input class="add-memory-input" placeholder="告诉系统关于你的新偏好... 例如：我最近对 AI Agent 方向特别感兴趣">
+        <button class="add-memory-submit">添加记忆</button>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ====== Section 3: Personalization Impact ====== -->
+    <div class="impact-section">
+      <h2>✦ 个性化如何影响你的推荐</h2>
+      <div class="impact-card">
+        <div class="impact-examples">
+          <div class="impact-example">
+            <div class="impact-arrow">↑</div>
+            <div class="impact-content">
+              <div class="impact-because">
+                因为 <span class="memory-ref">「偏好 B2B SaaS」</span> + <span class="memory-ref">「一人可完成 MVP」</span>
+              </div>
+              <div class="impact-result">
+                上次报告中「<span class="boosted">AI 驱动的客户反馈分析工具</span>」被提升到推荐列表前列
+              </div>
+            </div>
+          </div>
+          <div class="impact-example">
+            <div class="impact-arrow">↑</div>
+            <div class="impact-content">
+              <div class="impact-because">
+                因为 <span class="memory-ref">「关注 AI 辅助编程」</span> + <span class="memory-ref">「跨平台热度」</span>
+              </div>
+              <div class="impact-result">
+                「<span class="boosted">开源代码审查 AI 助手</span>」匹配度从 72% 提升到 89%
+              </div>
+            </div>
+          </div>
+          <div class="impact-example">
+            <div class="impact-arrow" style="background: #ef444411;">↓</div>
+            <div class="impact-content">
+              <div class="impact-because">
+                因为 <span class="memory-ref">「不感兴趣移动端 App」</span>
+              </div>
+              <div class="impact-result">
+                「<span class="suppressed">跨平台移动端健身追踪 App</span>」被从推荐列表中降低优先级
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ====== Section 4: Self Description ====== -->
+    <div class="description-section">
+      <h2>✎ 自我描述</h2>
+      <div class="description-hint">
+        用你自己的话描述你的背景、技能和感兴趣的方向。这会直接影响机会推荐的匹配度。
+      </div>
+      <textarea class="description-textarea" placeholder="例如：我是一名全栈开发者，对构建 B2B SaaS 工具感兴趣。我偏好有清晰商业模式且竞争较小的产品。我有 React、Python 和云基础设施方面的经验...">我是一名全栈开发者，对构建 B2B SaaS 工具感兴趣。我偏好有清晰商业模式且竞争较小的产品。我有 React、Python 和云基础设施方面的经验。</textarea>
+      <div class="description-footer">
+        <span class="hint">修改后系统会重新分析你的偏好</span>
+        <button class="save-btn">保存</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

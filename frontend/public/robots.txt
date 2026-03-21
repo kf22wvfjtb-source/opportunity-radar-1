@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /settings
+Disallow: /admin
+Disallow: /my-opportunities
+Disallow: /explore
+Disallow: /login
+Disallow: /register
+Disallow: /me
+Disallow: /tracking
+Disallow: /history
