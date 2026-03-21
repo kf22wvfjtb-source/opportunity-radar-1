@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" fill="none">
+  <!-- Radar icon -->
+  <g transform="translate(10, 8)">
+    <!-- Outer ring -->
+    <circle cx="32" cy="32" r="28" stroke="#6366f1" stroke-width="2.5" fill="none" opacity="0.3"/>
+    <!-- Middle ring -->
+    <circle cx="32" cy="32" r="19" stroke="#6366f1" stroke-width="2" fill="none" opacity="0.5"/>
+    <!-- Inner ring -->
+    <circle cx="32" cy="32" r="10" stroke="#6366f1" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <!-- Center dot -->
+    <circle cx="32" cy="32" r="3.5" fill="#6366f1"/>
+    <!-- Radar sweep -->
+    <path d="M32 32 L32 4" stroke="#818cf8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M32 32 L52 16" stroke="#818cf8" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+    <!-- Signal blips -->
+    <circle cx="45" cy="20" r="3" fill="#34d399" opacity="0.9"/>
+    <circle cx="22" cy="14" r="2.5" fill="#fbbf24" opacity="0.8"/>
+    <circle cx="50" cy="38" r="2" fill="#34d399" opacity="0.7"/>
+  </g>
+  <!-- Text -->
+  <text x="80" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="32" font-weight="700" fill="#f8fafc" letter-spacing="-0.5">
+    Opportunity Radar
+  </text>
+</svg>
