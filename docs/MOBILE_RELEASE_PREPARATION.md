@@ -1,6 +1,6 @@
 # Opportunity Radar — Mobile release preparation
 
-This branch prepares the existing React/Vite frontend for a native iOS and Android wrapper.
+This branch prepares the existing React/Vite frontend for native iOS and Android builds using Capacitor.
 
 ## Current app identity
 - Display name: Opportunity Radar
@@ -8,18 +8,25 @@ This branch prepares the existing React/Vite frontend for a native iOS and Andro
 - Web build directory: `dist`
 - API remains the existing Railway backend.
 
-## Important: not yet store-ready
-The Capacitor native projects, dependency lockfile updates, signing, billing, account deletion, push notification registration, privacy declarations, and real-device QA must be completed before submission. This configuration alone does not create installable IPA/AAB files.
+## Preview build workflow
+A manual GitHub Actions workflow is available at `.github/workflows/mobile-preview-builds.yml`.
+- Open the repository's Actions tab.
+- Select **Mobile preview builds** and choose **Run workflow**.
+- Choose Android, iOS, or both.
+- Android produces an unsigned debug APK for technical testing only.
+- iOS produces a ZIP of the generated Xcode project; it is not a signed IPA.
+- The workflow installs Capacitor 7 packages temporarily during the run. It does not yet commit dependency or lockfile changes.
 
-## Build sequence
-1. Add and lock compatible `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, and `@capacitor/android` packages.
-2. Run the frontend production build.
-3. Run `npx cap add ios` and `npx cap add android`.
-4. Run `npx cap sync`.
-5. Open iOS in Xcode on macOS; configure signing with the owner's Apple Developer team and App Store Connect record.
-6. Open Android in Android Studio; configure signing and Play Console release.
-7. Test login, refresh/session persistence, deep links, keyboard/safe areas, network failures, account deletion, subscriptions, restore purchases, and notifications on real devices.
-8. Submit builds for store review only after all checks pass.
+## Important: not yet store-ready
+The preview workflow does not produce store-ready signed releases. Dependency pinning/lockfile updates, signing, billing, account deletion, push notification registration, privacy declarations, and real-device QA remain required.
+
+## Remaining build and release sequence
+1. Pin compatible `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, `@capacitor/android`, and required plugins in the frontend manifest and lockfile.
+2. Generate and maintain native projects.
+3. Configure iOS signing with the owner's Apple Developer team and App Store Connect record.
+4. Configure Android release signing and Play Console.
+5. Test login, refresh/session persistence, deep links, keyboard/safe areas, network failures, account deletion, subscriptions, restore purchases, and notifications on real devices.
+6. Submit signed builds for store review only after all checks pass.
 
 ## Release requirements
 - Owner-controlled Apple Developer and Google Play Console accounts.
