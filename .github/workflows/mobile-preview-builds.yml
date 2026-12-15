@@ -78,7 +78,7 @@ jobs:
       - name: Sync web assets
         run: npx cap sync ios
       - name: Archive iOS project source
-        run: zip -r ../opportunity-radar-ios-project.zip ios
+        run: zip -r opportunity-radar-ios-project.zip ios
       - uses: actions/upload-artifact@v4
         with:
           name: opportunity-radar-ios-project
