@@ -1,134 +1,52 @@
-import { useTranslation } from "react-i18next";
-import LandingNav from "@/components/landing/landing-nav";
-import HeroSection from "@/components/landing/hero-section";
-import StatsBar from "@/components/landing/stats-bar";
-import EraSection from "@/components/landing/era-section";
-import ProblemSection from "@/components/landing/problem-section";
-import FeatureSection from "@/components/landing/feature-section";
-import {
-  CollectMockup,
-  AnalyzeMockup,
-  PersonalizeMockup,
-  DiscoverMockup,
-} from "@/components/landing/feature-mockups";
-import CTASection from "@/components/landing/cta-section";
-import FooterSection from "@/components/landing/footer-section";
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Globe2, Search, Landmark, Building2, BriefcaseBusiness, TrendingUp, ArrowRight, Sparkles, MapPin, Radar } from "lucide-react";
 
-export default function Landing() {
-  const { i18n } = useTranslation();
-  const isZh = i18n.language === "zh" || i18n.language?.startsWith("zh");
+const translations: Record<string, Record<string,string>> = {
+  sr:{tag:"Globalna platforma za poslovne prilike",title:"Pronađi sljedeću priliku. Bilo gdje u svijetu.",desc:"Javni tenderi, investicije, nekretnine i poslovne prilike — na jednom mjestu, uz AI analizu.",country:"Izaberi državu",world:"Cijeli svijet",search:"Pretraži prilike, djelatnosti ili gradove…",categories:"Istraži po kategoriji",tenders:"Javni tenderi",invest:"Investicije",property:"Nekretnine",business:"Poslovne prilike",start:"Počni besplatno",how:"Kako funkcioniše",popular:"Popularne destinacije",hint:"Izbor države određuje koje prilike želiš da pratiš. Jezik aplikacije biraš nezavisno.",login:"Prijava",all:"Sve države",choose:"Odaberi tržište"},
+  en:{tag:"A global business opportunity platform",title:"Find your next opportunity. Anywhere in the world.",desc:"Public tenders, investments, real estate and business opportunities — all in one place, powered by AI analysis.",country:"Choose a country",world:"Worldwide",search:"Search opportunities, industries or cities…",categories:"Explore by category",tenders:"Public tenders",invest:"Investments",property:"Real estate",business:"Business opportunities",start:"Get started free",how:"How it works",popular:"Popular destinations",hint:"Your country choice determines which opportunities you follow. App language is independent.",login:"Log in",all:"All countries",choose:"Choose a market"},
+  zh:{tag:"全球商业机会平台",title:"发现下一次机会，遍及世界各地。",desc:"公共招标、投资、房地产和商业机会，通过人工智能分析汇集于一处。",country:"选择国家",world:"全球",search:"搜索机会、行业或城市…",categories:"按类别探索",tenders:"公共招标",invest:"投资",property:"房地产",business:"商业机会",start:"免费开始",how:"了解运作方式",popular:"热门目的地",hint:"国家选择决定您关注的机会。应用语言可独立更改。",login:"登录",all:"所有国家",choose:"选择市场"},
+  de:{tag:"Eine globale Plattform für Geschäftschancen",title:"Finde deine nächste Chance. Überall auf der Welt.",desc:"Ausschreibungen, Investitionen, Immobilien und Geschäftschancen – mit KI-Analyse an einem Ort.",country:"Land auswählen",world:"Weltweit",search:"Chancen, Branchen oder Städte suchen…",categories:"Nach Kategorie entdecken",tenders:"Öffentliche Ausschreibungen",invest:"Investitionen",property:"Immobilien",business:"Geschäftsmöglichkeiten",start:"Kostenlos starten",how:"So funktioniert es",popular:"Beliebte Länder",hint:"Die Länderauswahl bestimmt die angezeigten Chancen. Die App-Sprache ist unabhängig.",login:"Anmelden",all:"Alle Länder",choose:"Markt auswählen"},
+  fr:{tag:"Une plateforme mondiale d'opportunités",title:"Trouvez votre prochaine opportunité. Partout dans le monde.",desc:"Appels d’offres, investissements, immobilier et opportunités commerciales avec analyse IA.",country:"Choisir un pays",world:"Monde entier",search:"Rechercher des opportunités, secteurs ou villes…",categories:"Explorer par catégorie",tenders:"Marchés publics",invest:"Investissements",property:"Immobilier",business:"Opportunités commerciales",start:"Commencer gratuitement",how:"Comment ça marche",popular:"Destinations populaires",hint:"Le pays choisi détermine les opportunités affichées. La langue est indépendante.",login:"Connexion",all:"Tous les pays",choose:"Choisir un marché"},
+  es:{tag:"Una plataforma global de oportunidades",title:"Encuentra tu próxima oportunidad. En cualquier lugar del mundo.",desc:"Licitaciones, inversiones, inmuebles y oportunidades de negocio con análisis de IA.",country:"Elegir país",world:"Todo el mundo",search:"Buscar oportunidades, sectores o ciudades…",categories:"Explorar por categoría",tenders:"Licitaciones públicas",invest:"Inversiones",property:"Inmuebles",business:"Oportunidades de negocio",start:"Empezar gratis",how:"Cómo funciona",popular:"Destinos populares",hint:"El país elegido determina las oportunidades mostradas. El idioma se cambia por separado.",login:"Iniciar sesión",all:"Todos los países",choose:"Elegir mercado"},
+  it:{tag:"Una piattaforma globale di opportunità",title:"Trova la tua prossima opportunità. In tutto il mondo.",desc:"Bandi pubblici, investimenti, immobili e opportunità commerciali con analisi AI.",country:"Scegli un paese",world:"Tutto il mondo",search:"Cerca opportunità, settori o città…",categories:"Esplora per categoria",tenders:"Bandi pubblici",invest:"Investimenti",property:"Immobili",business:"Opportunità commerciali",start:"Inizia gratis",how:"Come funziona",popular:"Destinazioni popolari",hint:"Il paese scelto determina le opportunità mostrate. La lingua è indipendente.",login:"Accedi",all:"Tutti i paesi",choose:"Scegli un mercato"},
+  pt:{tag:"Uma plataforma global de oportunidades",title:"Encontre sua próxima oportunidade. Em qualquer lugar do mundo.",desc:"Concursos públicos, investimentos, imóveis e oportunidades de negócio com análise de IA.",country:"Escolher país",world:"Mundo inteiro",search:"Pesquisar oportunidades, setores ou cidades…",categories:"Explorar por categoria",tenders:"Concursos públicos",invest:"Investimentos",property:"Imóveis",business:"Oportunidades de negócio",start:"Começar grátis",how:"Como funciona",popular:"Destinos populares",hint:"O país escolhido define as oportunidades exibidas. O idioma pode ser alterado separadamente.",login:"Entrar",all:"Todos os países",choose:"Escolher mercado"},
+  ru:{tag:"Глобальная платформа деловых возможностей",title:"Найдите следующую возможность. В любой точке мира.",desc:"Тендеры, инвестиции, недвижимость и бизнес-возможности с анализом ИИ.",country:"Выберите страну",world:"Весь мир",search:"Поиск возможностей, отраслей или городов…",categories:"По категориям",tenders:"Государственные тендеры",invest:"Инвестиции",property:"Недвижимость",business:"Бизнес-возможности",start:"Начать бесплатно",how:"Как это работает",popular:"Популярные направления",hint:"Выбор страны определяет показываемые возможности. Язык приложения меняется отдельно.",login:"Войти",all:"Все страны",choose:"Выбрать рынок"},
+  tr:{tag:"Küresel iş fırsatları platformu",title:"Bir sonraki fırsatınızı dünyanın her yerinde bulun.",desc:"Kamu ihaleleri, yatırımlar, gayrimenkul ve iş fırsatları yapay zekâ analiziyle tek yerde.",country:"Ülke seçin",world:"Tüm dünya",search:"Fırsat, sektör veya şehir ara…",categories:"Kategoriye göre keşfet",tenders:"Kamu ihaleleri",invest:"Yatırımlar",property:"Gayrimenkul",business:"İş fırsatları",start:"Ücretsiz başlayın",how:"Nasıl çalışır",popular:"Popüler destinasyonlar",hint:"Ülke seçiminiz gösterilen fırsatları belirler. Uygulama dili ayrıca değiştirilebilir.",login:"Giriş",all:"Tüm ülkeler",choose:"Pazar seçin"},
+  ja:{tag:"世界中のビジネス機会プラットフォーム",title:"次のチャンスを世界中から見つけよう。",desc:"公共入札、投資、不動産、ビジネス機会をAI分析とともに一か所に集約。",country:"国を選択",world:"全世界",search:"機会、業界、都市を検索…",categories:"カテゴリーから探す",tenders:"公共入札",invest:"投資",property:"不動産",business:"ビジネス機会",start:"無料で始める",how:"使い方",popular:"人気の地域",hint:"選択した国の機会が表示されます。アプリの言語は別に変更できます。",login:"ログイン",all:"すべての国",choose:"市場を選択"},
+  ar:{tag:"منصة عالمية للفرص التجارية",title:"اكتشف فرصتك القادمة في أي مكان في العالم.",desc:"المناقصات العامة والاستثمارات والعقارات وفرص الأعمال مع تحليل الذكاء الاصطناعي.",country:"اختر الدولة",world:"كل العالم",search:"ابحث عن فرص أو قطاعات أو مدن…",categories:"استكشف حسب الفئة",tenders:"المناقصات العامة",invest:"الاستثمارات",property:"العقارات",business:"فرص الأعمال",start:"ابدأ مجاناً",how:"كيف تعمل المنصة",popular:"وجهات شائعة",hint:"اختيار الدولة يحدد الفرص المعروضة. يمكن تغيير لغة التطبيق بشكل مستقل.",login:"تسجيل الدخول",all:"كل الدول",choose:"اختر السوق"}
+};
+const languages=[["sr","Crnogorski / Srpski"],["en","English"],["zh","中文"],["de","Deutsch"],["fr","Français"],["es","Español"],["it","Italiano"],["pt","Português"],["ru","Русский"],["tr","Türkçe"],["ja","日本語"],["ar","العربية"]];
+const countries=["United States","United Kingdom","Canada","Australia","New Zealand","Germany","France","Italy","Spain","Portugal","Netherlands","Belgium","Switzerland","Austria","Sweden","Norway","Denmark","Finland","Ireland","Poland","Czechia","Greece","Romania","Bulgaria","Hungary","Croatia","Serbia","Montenegro","Bosnia and Herzegovina","Slovenia","Albania","North Macedonia","Kosovo","Turkey","United Arab Emirates","Saudi Arabia","Qatar","Israel","Egypt","Morocco","South Africa","Nigeria","Kenya","India","China","Japan","South Korea","Singapore","Malaysia","Indonesia","Thailand","Vietnam","Brazil","Mexico","Argentina","Chile","Colombia","Ukraine","Georgia"];
+const categories=[{key:"tenders",icon:Landmark},{key:"invest",icon:TrendingUp},{key:"property",icon:Building2},{key:"business",icon:BriefcaseBusiness}];
 
-  const title = isZh
-    ? "OpportunityRadar — AI 驱动的创业机会发现平台"
-    : "OpportunityRadar — AI-Powered Opportunity Discovery";
-  const description = isZh
-    ? "每天从 Reddit、Hacker News、V2EX 等 15+ 开发者社区采集真实用户痛点，AI 深度分析市场机会，为开发者、产品经理和创业者生成个性化机会报告。免费使用。"
-    : "AI scans 15+ developer communities daily to find real pain points, analyze market opportunities, and deliver personalized opportunity reports for developers, PMs, and founders.";
-  const url = "http://localhost:3000/";
-
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* SEO metadata — React 19 auto-hoists <title>, <meta>, <link> to <head> */}
-      <title>{title}</title>
-      <meta name="description" content={description} />
-      <link rel="canonical" href={url} />
-
-      {/* Open Graph */}
-      <meta property="og:type" content="website" />
-      <meta property="og:url" content={url} />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:locale" content={isZh ? "zh_CN" : "en_US"} />
-
-      {/* Twitter Card */}
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
-
-      {/* JSON-LD structured data — renders in body, which is valid for structured data */}
-      <script type="application/ld+json">
-        {JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "SoftwareApplication",
-          name: "OpportunityRadar",
-          applicationCategory: "BusinessApplication",
-          description: isZh
-            ? "AI 驱动的创业机会发现平台，每天从 15+ 开发者社区采集痛点，智能分析市场机会"
-            : "AI-powered opportunity discovery platform scanning 15+ developer communities for market opportunities",
-          operatingSystem: "Web",
-          offers: { "@type": "Offer", price: "0" },
-        })}
-      </script>
-
-      <LandingNav />
-      <HeroSection />
-      <StatsBar />
-      <ProblemSection />
-      <EraSection />
-
-      {/* Numbered feature sections */}
-      <div id="features">
-        <FeatureSection
-          id="collect"
-          number="01 — Collect"
-          titleKey="landing.sections.collect.title"
-          descKey="landing.sections.collect.desc"
-          subFeatures={[
-            { labelKey: "landing.sections.collect.sub1" },
-            { labelKey: "landing.sections.collect.sub2" },
-            { labelKey: "landing.sections.collect.sub3" },
-          ]}
-        >
-          <CollectMockup />
-        </FeatureSection>
-
-        <FeatureSection
-          id="analyze"
-          number="02 — Analyze"
-          titleKey="landing.sections.analyze.title"
-          descKey="landing.sections.analyze.desc"
-          subFeatures={[
-            { labelKey: "landing.sections.analyze.sub1" },
-            { labelKey: "landing.sections.analyze.sub2" },
-            { labelKey: "landing.sections.analyze.sub3" },
-          ]}
-          reverse
-        >
-          <AnalyzeMockup />
-        </FeatureSection>
-
-        <FeatureSection
-          id="personalize"
-          number="03 — Personalize"
-          titleKey="landing.sections.personalize.title"
-          descKey="landing.sections.personalize.desc"
-          subFeatures={[
-            { labelKey: "landing.sections.personalize.sub1" },
-            { labelKey: "landing.sections.personalize.sub2" },
-            { labelKey: "landing.sections.personalize.sub3" },
-          ]}
-        >
-          <PersonalizeMockup />
-        </FeatureSection>
-
-        <FeatureSection
-          id="discover"
-          number="04 — Discover"
-          titleKey="landing.sections.discover.title"
-          descKey="landing.sections.discover.desc"
-          subFeatures={[
-            { labelKey: "landing.sections.discover.sub1" },
-            { labelKey: "landing.sections.discover.sub2" },
-            { labelKey: "landing.sections.discover.sub3" },
-          ]}
-          reverse
-        >
-          <DiscoverMockup />
-        </FeatureSection>
-      </div>
-
-      <CTASection />
-      <FooterSection />
-    </div>
-  );
+export default function Landing(){
+ const navigate=useNavigate();
+ const [lang,setLang]=useState(()=>localStorage.getItem("or-language")||((navigator.language||"").startsWith("sr")||(navigator.language||"").startsWith("hr")?"sr":(navigator.language||"").slice(0,2) in translations?(navigator.language||"").slice(0,2):"en"));
+ const [country,setCountry]=useState(()=>localStorage.getItem("or-country")||"Worldwide");
+ const [query,setQuery]=useState("");
+ const t=translations[lang]||translations.en;
+ const changeLang=(v:string)=>{setLang(v);localStorage.setItem("or-language",v);document.documentElement.lang=v;document.documentElement.dir=v==="ar"?"rtl":"ltr";};
+ const changeCountry=(v:string)=>{setCountry(v);localStorage.setItem("or-country",v);};
+ const countryOptions=useMemo(()=>countries.filter(c=>c.toLowerCase().includes(query.toLowerCase())),[query]);
+ const go=(category?:string)=>navigate("/register?country="+encodeURIComponent(country)+"&category="+encodeURIComponent(category||"all"));
+ return <main className="min-h-screen bg-[#080d14] text-white">
+  <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 md:px-8">
+   <Link to="/" className="flex items-center gap-3 text-xl font-bold"><span className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-300/15 text-cyan-300"><Radar/></span>Opportunity Radar</Link>
+   <div className="flex items-center gap-3"><label className="sr-only" htmlFor="or-lang">Language</label><select id="or-lang" value={lang} onChange={e=>changeLang(e.target.value)} className="max-w-[175px] rounded-xl border border-white/15 bg-[#111a26] px-3 py-2 text-sm text-white">{languages.map(([code,name])=><option key={code} value={code}>{name}</option>)}</select><Link to="/login" className="hidden rounded-xl border border-white/15 px-4 py-2 text-sm sm:block">{t.login}</Link></div>
+  </header>
+  <section className="mx-auto max-w-7xl px-5 pb-20 pt-12 md:px-8 md:pt-20">
+   <div className="mx-auto max-w-4xl text-center"><div className="mb-7 inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-4 py-2 text-sm text-cyan-200"><Sparkles size={16}/>{t.tag}</div><h1 className="text-4xl font-black leading-tight tracking-tight sm:text-6xl md:text-7xl">{t.title}</h1><p className="mx-auto mt-7 max-w-3xl text-lg leading-8 text-slate-400 md:text-xl">{t.desc}</p></div>
+   <div className="mx-auto mt-12 max-w-4xl rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-cyan-950/20 md:p-7">
+    <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-200"><Globe2 size={18} className="text-cyan-300"/>{t.choose}</div><p className="mb-5 text-sm text-slate-400">{t.hint}</p>
+    <div className="grid gap-4 md:grid-cols-2">
+     <div><label htmlFor="or-country" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">{t.country}</label><select id="or-country" value={country} onChange={e=>changeCountry(e.target.value)} className="h-14 w-full rounded-xl border border-white/15 bg-[#111a26] px-4 text-base text-white"><option value="Worldwide">{t.world}</option>{countries.map(c=><option key={c} value={c}>{c}</option>)}</select></div>
+     <div><label htmlFor="or-search" className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">{t.search}</label><div className="flex h-14 items-center gap-3 rounded-xl border border-white/15 bg-[#111a26] px-4"><Search className="shrink-0 text-slate-400"/><input id="or-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} className="min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-slate-500"/><button onClick={()=>go()} aria-label={t.start} className="rounded-lg bg-cyan-300 p-2 text-slate-950"><ArrowRight size={20}/></button></div>{query&&<div className="mt-2 max-h-32 overflow-auto rounded-lg border border-white/10 bg-[#111a26]">{countryOptions.map(c=><button key={c} onClick={()=>{changeCountry(c);setQuery("");}} className="block w-full px-3 py-2 text-left text-sm hover:bg-white/10">{c}</button>)}</div>}</div>
+    </div><p className="mt-4 flex items-start gap-2 text-xs leading-5 text-slate-500"><MapPin size={14} className="mt-0.5 shrink-0"/>{t.hint}</p>
+   </div>
+   <div className="mx-auto mt-14 max-w-5xl"><h2 className="mb-5 text-center text-sm font-semibold uppercase tracking-[.2em] text-slate-400">{t.categories}</h2><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{categories.map(({key,icon:Icon})=><button key={key} onClick={()=>go(key)} className="group flex min-h-32 flex-col items-start justify-between rounded-2xl border border-white/10 bg-white/[0.035] p-5 text-left transition hover:-translate-y-1 hover:border-cyan-300/40 hover:bg-cyan-300/[0.07]"><Icon className="text-cyan-300" size={24}/><span className="font-semibold">{t[key]}</span></button>)}</div></div>
+   <div className="mx-auto mt-14 max-w-4xl rounded-3xl border border-cyan-300/20 bg-cyan-300/[0.06] p-7 text-center"><h2 className="text-2xl font-bold">{t.popular}</h2><div className="mt-5 flex flex-wrap justify-center gap-2">{["United States","United Kingdom","Germany","France","United Arab Emirates","China","India","Montenegro","Serbia","Australia"].map(c=><button key={c} onClick={()=>changeCountry(c)} className={`rounded-full border px-4 py-2 text-sm ${country===c?"border-cyan-300 bg-cyan-300/20 text-cyan-100":"border-white/10 bg-black/20 text-slate-300 hover:border-cyan-300/40"}`}>{c}</button>)}</div></div>
+   <footer className="mt-14 flex flex-col items-center justify-between gap-5 border-t border-white/10 pt-7 text-sm text-slate-500 md:flex-row"><span>© {new Date().getFullYear()} Opportunity Radar · {t.tag}</span><button onClick={()=>go()} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-slate-950">{t.start}<ArrowRight size={17}/></button></footer>
+  </section>
+ </main>;
 }
