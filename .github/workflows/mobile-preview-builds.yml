@@ -1,0 +1,101 @@
+name: Mobile preview builds
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/mobile-preview-builds.yml"
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Which mobile project to prepare
+        required: true
+        type: choice
+        options:
+          - android
+          - ios
+          - both
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    if: github.event_name == 'pull_request' || inputs.platform == 'android' || inputs.platform == 'both'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install web and Capacitor dependencies
+        run: |
+          npm ci
+          npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 @capacitor/splash-screen@^7
+      - name: Build web application
+        run: npm run build
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Sync web assets
+        run: npx cap sync android
+      - name: Build debug APK (retry transient repository failures)
+        working-directory: frontend/android
+        run: |
+          chmod +x gradlew
+          for attempt in 1 2 3 4; do
+            if ./gradlew assembleDebug --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 4 ]; then
+              echo "Android build failed after 4 attempts."
+              exit 1
+            fi
+            echo "Build failed; waiting before retry $((attempt + 1))/4..."
+            sleep $((attempt * 20))
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opportunity-radar-android-debug
+          path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  ios:
+    if: github.event_name == 'pull_request' || inputs.platform == 'ios' || inputs.platform == 'both'
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install web and Capacitor dependencies
+        run: |
+          npm ci
+          npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/ios@^7 @capacitor/splash-screen@^7
+      - name: Build web application
+        run: npm run build
+      - name: Generate iOS project
+        run: npx cap add ios
+      - name: Sync web assets
+        run: npx cap sync ios
+      - name: Archive iOS project source
+        run: zip -r opportunity-radar-ios-project.zip ios
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opportunity-radar-ios-project
+          path: frontend/opportunity-radar-ios-project.zip
+          if-no-files-found: error
