@@ -1,6 +1,11 @@
 name: Mobile preview builds
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/mobile-preview-builds.yml"
   workflow_dispatch:
     inputs:
       platform:
@@ -17,7 +22,7 @@ permissions:
 
 jobs:
   android:
-    if: inputs.platform == 'android' || inputs.platform == 'both'
+    if: github.event_name == 'pull_request' || inputs.platform == 'android' || inputs.platform == 'both'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -55,7 +60,7 @@ jobs:
           if-no-files-found: error
 
   ios:
-    if: inputs.platform == 'ios' || inputs.platform == 'both'
+    if: github.event_name == 'pull_request' || inputs.platform == 'ios' || inputs.platform == 'both'
     runs-on: macos-15
     defaults:
       run:
