@@ -48,11 +48,21 @@ jobs:
         run: npx cap add android
       - name: Sync web assets
         run: npx cap sync android
-      - name: Build debug APK
+      - name: Build debug APK (retry transient repository failures)
         working-directory: frontend/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          for attempt in 1 2 3 4; do
+            if ./gradlew assembleDebug --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 4 ]; then
+              echo "Android build failed after 4 attempts."
+              exit 1
+            fi
+            echo "Build failed; waiting before retry $((attempt + 1))/4..."
+            sleep $((attempt * 20))
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: opportunity-radar-android-debug
