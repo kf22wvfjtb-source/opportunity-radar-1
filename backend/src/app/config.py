@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     # Twitter/X (TwitterAPI.io)
     twitter_api_key: str = ""
 
+    # SAM.gov public Contract Opportunities API (optional; public API key)
+    sam_gov_api_key: str = ""
+
     # LLM
     deepseek_api_key: str = ""
     qwen_api_key: str = ""
