@@ -36,11 +36,11 @@ def _timestamp(value: str) -> float:
 class WorldBankProcurementCollector(BaseCollector):
     """Collect public World Bank-financed procurement notices worldwide."""
 
-    ENDPOINT = "https://search.worldbank.org/api/procnotices"
+    ENDPOINT = "https://search.worldbank.org/api/v2/procnotices"
 
     async def collect(self, source_config: dict) -> list[CollectedPost]:
         limit = min(max(int(source_config.get("hot_limit", 100)), 1), 100)
-        params = {"format": "json", "rows": limit, "os": 0, "page": 1}
+        params = {"format": "json", "rows": limit, "os": 0, "srt": "noticedate desc,id asc"}
         try:
             async with httpx.AsyncClient(timeout=35.0) as client:
                 response = await client.get(
@@ -70,7 +70,7 @@ class WorldBankProcurementCollector(BaseCollector):
             buyer = _value(row, "contact_organization", "project_name")
             contact = _value(row, "contact_name")
             email = _value(row, "contact_email")
-            deadline = _value(row, "submission_date")
+            deadline = _value(row, "submission_date", "submission_deadline_date")
             published = _value(row, "noticedate")
             notice_type = _value(row, "notice_type")
             project = _value(row, "project_name")
@@ -90,7 +90,7 @@ class WorldBankProcurementCollector(BaseCollector):
                 title=title,
                 content=details,
                 top_comments=[],
-                url=f"https://financesone.worldbank.org/procurement-notice/DS00979",
+                url=f"https://projects.worldbank.org/en/projects-operations/procurement-detail/{notice_id}",
                 score=0,
                 num_comments=0,
                 author=buyer,
