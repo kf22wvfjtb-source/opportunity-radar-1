@@ -196,6 +196,13 @@ RSS_SOURCES = [
 
 ]
 
+# ── Official public procurement ───────────────────────────────────────────────
+
+TED_SOURCES = [
+    {"platform": "ted", "name": "TED — Active EU public tenders", "identifier": "active",
+     "tier": 1, "config": {"hot_limit": 100, "query": "*"}},
+]
+
 # ── GitHub ────────────────────────────────────────────────────────────────────
 
 _GH_DEMAND = {"type": "search", "hot_limit": 60, "min_reactions": 0, "fetch_comments": True, "max_comments_per_issue": 5, "signal_type": "demand_gap"}
@@ -463,6 +470,7 @@ _PLATFORM_SOURCES = {
     "sspai": (SSPAI_SOURCES, None),
     "xiaohongshu": (XHS_SOURCES, None),
     "twitter": (TWITTER_SOURCES, None),
+    "ted": (TED_SOURCES, None),
 }
 
 
@@ -485,6 +493,7 @@ async def seed_sources(
     include_sspai: bool = True,
     include_xiaohongshu: bool = True,
     include_twitter: bool = True,
+    include_ted: bool = True,
 ):
     """Seed the sources table with default sources.
 
@@ -510,6 +519,7 @@ async def seed_sources(
         "sspai": include_sspai,
         "xiaohongshu": include_xiaohongshu,
         "twitter": include_twitter,
+        "ted": include_ted,
     }
 
     # Build the combined source list
