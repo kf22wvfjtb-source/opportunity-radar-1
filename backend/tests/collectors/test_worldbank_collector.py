@@ -13,10 +13,10 @@ async def test_collect_maps_world_bank_procurement_notice():
             "procnotice": [{
                 "id": "WB-123",
                 "bid_description": "Supply of medical equipment",
-                "borrower_country": "Kenya",
-                "borrower": "Ministry of Health",
-                "deadline_date": "2027-02-01",
-                "publication_date": "2026-12-20",
+                "project_ctry_name": "Kenya",
+                "contact_organization": "Ministry of Health",
+                "submission_date": "2027-02-01T00:00:00Z",
+                "noticedate": "20-Dec-2026",
                 "notice_type": "Invitation for Bids",
             }]
         }
