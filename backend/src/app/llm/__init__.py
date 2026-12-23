@@ -33,6 +33,8 @@ PROVIDER_CONFIGS: dict[str, dict] = {
 
 def _create_provider(provider_name: str) -> OpenAICompatibleProvider:
     """Create a single OpenAICompatibleProvider from config."""
+    if provider_name == "openai":
+        provider_name = "gpt"
     if provider_name not in PROVIDER_CONFIGS:
         raise ValueError(
             f"Unknown LLM provider: {provider_name}. "
@@ -48,18 +50,19 @@ def _create_provider(provider_name: str) -> OpenAICompatibleProvider:
 
 
 def get_llm_provider() -> LLMProvider:
-    primary = _create_provider(settings.default_llm_provider)
+    primary_name = "gpt" if settings.default_llm_provider == "openai" else settings.default_llm_provider
+    primary = _create_provider(primary_name)
 
     fallback_name = settings.fallback_llm_provider
-    if fallback_name and fallback_name != settings.default_llm_provider and fallback_name in PROVIDER_CONFIGS:
+    if fallback_name and fallback_name != primary_name and fallback_name in PROVIDER_CONFIGS:
         fallback_key = getattr(settings, PROVIDER_CONFIGS[fallback_name]["api_key_field"], "")
         if fallback_key:
             fallback = _create_provider(fallback_name)
             logger.info(
-                f"LLM provider: {settings.default_llm_provider} "
+                f"LLM provider: {primary_name} "
                 f"(fallback: {fallback_name})"
             )
             return FallbackProvider(primary=primary, fallback=fallback)
 
-    logger.info(f"LLM provider: {settings.default_llm_provider} (no fallback)")
+    logger.info(f"LLM provider: {primary_name} (no fallback)")
     return primary
