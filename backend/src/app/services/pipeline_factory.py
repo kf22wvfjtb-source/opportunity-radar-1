@@ -228,8 +228,8 @@ async def create_pipeline() -> AnalysisPipeline:
     llm = get_llm_provider()
 
     embedding = EmbeddingProvider(
-        api_key=settings.qwen_api_key,
-        base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+        api_key=settings.openai_api_key,
+        base_url=None,
         model=settings.embedding_model,
         dim=settings.embedding_dim,
         batch_size=settings.embedding_batch_size,
@@ -541,8 +541,8 @@ async def run_tracked_refresh() -> dict:
     refresher = TrackedRefresher(
         session_factory=async_session,
         embedding_provider=EmbeddingProvider(
-            api_key=settings.qwen_api_key,
-            base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+            api_key=settings.openai_api_key,
+            base_url=None,
             model=settings.embedding_model,
             dim=settings.embedding_dim,
         ),
