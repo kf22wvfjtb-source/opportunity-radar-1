@@ -73,6 +73,11 @@ class WorldBankProcurementCollector(BaseCollector):
             deadline = _value(row, "submission_date", "submission_deadline_date")
             published = _value(row, "noticedate")
             notice_type = _value(row, "notice_type")
+            status = _value(row, "notice_status")
+            if status.lower() in {"cancelled", "canceled", "draft", "closed", "withdrawn"}:
+                continue
+            if notice_type.lower() == "contract award":
+                continue
             project = _value(row, "project_name")
             details = " | ".join(part for part in [
                 f"Country: {country}" if country else "",
@@ -100,7 +105,7 @@ class WorldBankProcurementCollector(BaseCollector):
                     "country": country, "buyer": buyer, "deadline": deadline,
                     "notice_type": notice_type, "notice_id": notice_id,
                     "project": project, "contact_email": email, "contact_name": contact,
-                    "status": _value(row, "notice_status"),
+                    "status": status,
                     "procurement_method": _value(row, "procurement_method_name"),
                     "bid_reference": _value(row, "bid_reference_no"),
                 },
