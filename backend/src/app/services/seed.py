@@ -198,6 +198,11 @@ RSS_SOURCES = [
 
 # ── Official public procurement ───────────────────────────────────────────────
 
+WORLDBANK_SOURCES = [
+    {"platform": "worldbank", "name": "World Bank — Global procurement notices", "identifier": "global",
+     "tier": 1, "config": {"hot_limit": 100}},
+]
+
 TED_SOURCES = [
     {"platform": "ted", "name": "TED — Active EU public tenders", "identifier": "active",
      "tier": 1, "config": {"hot_limit": 100, "query": "*"}},
@@ -471,6 +476,7 @@ _PLATFORM_SOURCES = {
     "xiaohongshu": (XHS_SOURCES, None),
     "twitter": (TWITTER_SOURCES, None),
     "ted": (TED_SOURCES, None),
+    "worldbank": (WORLDBANK_SOURCES, None),
 }
 
 
@@ -494,6 +500,7 @@ async def seed_sources(
     include_xiaohongshu: bool = True,
     include_twitter: bool = True,
     include_ted: bool = True,
+    include_worldbank: bool = True,
 ):
     """Seed the sources table with default sources.
 
@@ -520,6 +527,7 @@ async def seed_sources(
         "xiaohongshu": include_xiaohongshu,
         "twitter": include_twitter,
         "ted": include_ted,
+        "worldbank": include_worldbank,
     }
 
     # Build the combined source list
