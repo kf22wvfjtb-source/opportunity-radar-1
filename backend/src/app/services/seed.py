@@ -203,6 +203,11 @@ WORLDBANK_SOURCES = [
      "tier": 1, "config": {"hot_limit": 100}},
 ]
 
+SAM_GOV_SOURCES = [
+    {"platform": "sam_gov", "name": "SAM.gov — U.S. Federal Opportunities", "identifier": "active",
+     "tier": 1, "config": {"hot_limit": 100}},
+]
+
 TED_SOURCES = [
     {"platform": "ted", "name": "TED — Active EU public tenders", "identifier": "active",
      "tier": 1, "config": {"hot_limit": 100, "query": "*"}},
@@ -477,6 +482,7 @@ _PLATFORM_SOURCES = {
     "twitter": (TWITTER_SOURCES, None),
     "ted": (TED_SOURCES, None),
     "worldbank": (WORLDBANK_SOURCES, None),
+    "sam_gov": (SAM_GOV_SOURCES, None),
 }
 
 
@@ -501,6 +507,7 @@ async def seed_sources(
     include_twitter: bool = True,
     include_ted: bool = True,
     include_worldbank: bool = True,
+    include_sam_gov: bool = True,
 ):
     """Seed the sources table with default sources.
 
@@ -528,6 +535,7 @@ async def seed_sources(
         "twitter": include_twitter,
         "ted": include_ted,
         "worldbank": include_worldbank,
+        "sam_gov": include_sam_gov,
     }
 
     # Build the combined source list
