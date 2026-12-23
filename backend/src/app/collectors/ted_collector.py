@@ -10,12 +10,15 @@ logger = logging.getLogger(__name__)
 
 
 def _text(value):
+    """Normalize TED's multilingual scalar, list, and language-map fields."""
     if isinstance(value, dict):
-        # TED multilingual values are commonly keyed by language.
-        return str(value.get("eng") or value.get("en") or next(iter(value.values()), ""))
+        preferred = value.get("eng") or value.get("en")
+        if preferred is None:
+            preferred = next(iter(value.values()), "")
+        return _text(preferred)
     if isinstance(value, list):
-        return _text(value[0]) if value else ""
-    return str(value or "")
+        return "; ".join(text for item in value if (text := _text(item)))
+    return str(value or "").strip()
 
 
 def _timestamp(value):
@@ -47,6 +50,11 @@ class TEDCollector(BaseCollector):
                 "deadline-date",
                 "publication-date",
                 "place-of-performance",
+                "deadline-receipt-tender-date-lot",
+                "estimated-value-proc",
+                "estimated-value-cur-proc",
+                "buyer-country",
+                "classification-cpv",
             ],
             "limit": limit,
             "page": 1,
@@ -67,9 +75,13 @@ class TEDCollector(BaseCollector):
             logger.exception("TED Search API request failed: %s", exc)
             return []
 
-        rows = data.get("notices") or data.get("results") or data.get("result") or []
-        if isinstance(rows, dict):
-            rows = rows.get("results") or rows.get("notices") or []
+        # TED Search API v3 documents a {notices, totalNoticeCount,
+        # iterationNextToken} response envelope. Fail closed on an unexpected
+        # shape rather than silently treating an API contract change as no data.
+        rows = data.get("notices")
+        if not isinstance(rows, list):
+            logger.error("TED API returned an unexpected response shape: %s", list(data)[:10])
+            return []
         results = []
         for row in rows:
             if not isinstance(row, dict):
@@ -79,14 +91,25 @@ class TEDCollector(BaseCollector):
             if not publication or not title:
                 continue
             buyer = _text(row.get("buyer-name") or row.get("buyerName"))
-            deadline = _text(row.get("deadline-date") or row.get("deadlineDate"))
+            deadline = _text(
+                row.get("deadline-receipt-tender-date-lot")
+                or row.get("deadline-date")
+                or row.get("deadlineDate")
+            )
             place = _text(row.get("place-of-performance") or row.get("placeOfPerformance"))
+            value = _text(row.get("estimated-value-proc"))
+            currency = _text(row.get("estimated-value-cur-proc"))
+            buyer_country = _text(row.get("buyer-country"))
+            cpv = _text(row.get("classification-cpv"))
             notice_type = _text(row.get("notice-type") or row.get("form-type"))
             detail = " | ".join(part for part in [
                 f"Buyer: {buyer}" if buyer else "",
                 f"Deadline: {deadline}" if deadline else "",
                 f"Location: {place}" if place else "",
                 f"Notice type: {notice_type}" if notice_type else "",
+                f"Estimated value: {value} {currency}".strip() if value or currency else "",
+                f"Buyer country: {buyer_country}" if buyer_country else "",
+                f"CPV: {cpv}" if cpv else "",
             ] if part)
             results.append(CollectedPost(
                 source="ted",
@@ -101,8 +124,12 @@ class TEDCollector(BaseCollector):
                 author=buyer,
                 posted_at=_timestamp(row.get("publication-date") or row.get("publicationDate")),
                 language="en",
-                metadata_extra={"deadline": deadline, "buyer": buyer, "place": place,
-                                "notice_type": notice_type, "publication_number": publication},
+                metadata_extra={
+                    "deadline": deadline, "buyer": buyer, "place": place,
+                    "buyer_country": buyer_country, "notice_type": notice_type,
+                    "publication_number": publication, "estimated_value": value,
+                    "currency": currency, "cpv": cpv,
+                },
             ))
         logger.info("TED: collected %s active procurement notices", len(results))
         return results
