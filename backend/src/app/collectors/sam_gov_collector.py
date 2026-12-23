@@ -46,7 +46,7 @@ class SAMGovCollector(BaseCollector):
                 data = response.json()
         except (httpx.HTTPError, ValueError) as exc:
             # Do not log the request URL: SAM.gov API keys are query parameters.
-            logger.exception("SAM.gov opportunities request failed: %s", exc)
+            logger.error("SAM.gov opportunities request failed (%s)", type(exc).__name__)
             return []
 
         rows = data.get("opportunitiesData")
