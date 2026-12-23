@@ -51,8 +51,8 @@ class Settings(BaseSettings):
     default_llm_provider: str = "qwen"
     fallback_llm_provider: str = "deepseek"
 
-    # Embedding (DashScope, uses qwen_api_key)
-    embedding_model: str = "text-embedding-v4"
+    # Embedding (OpenAI-compatible; shares OPENAI_API_KEY with GPT)
+    embedding_model: str = "text-embedding-3-small"
     embedding_dim: int = 1024
     embedding_batch_size: int = 10
     embedding_concurrency: int = 5
