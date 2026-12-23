@@ -99,8 +99,8 @@ def get_embedding_provider():
     from app.llm.embedding_provider import EmbeddingProvider
     from app.config import settings
     return EmbeddingProvider(
-        api_key=settings.qwen_api_key,
-        base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+        api_key=settings.openai_api_key,
+        base_url=None,
         model=settings.embedding_model,
         dim=settings.embedding_dim,
         batch_size=settings.embedding_batch_size,
