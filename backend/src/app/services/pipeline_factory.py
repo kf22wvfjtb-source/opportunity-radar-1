@@ -31,6 +31,8 @@ from app.collectors.twitter_collector import TwitterCollector
 from app.collectors.hashnode_collector import HashnodeCollector
 from app.collectors.echojs_collector import EchoJSCollector
 from app.collectors.ted_collector import TEDCollector
+from app.collectors.worldbank_collector import WorldBankProcurementCollector
+from app.collectors.sam_gov_collector import SAMGovCollector
 from app.collectors.keyword_filter import KeywordFilter
 from app.analyzers.stage1_filter import RoughFilter
 from app.analyzers.stage2_cluster import OpportunityClusterer
@@ -223,6 +225,12 @@ def create_collectors() -> dict[str, BaseCollector]:
 
     # Official EU public procurement notices (anonymous read-only TED Search API).
     collectors["ted"] = TEDCollector()
+
+    # Official World Bank-financed procurement notices (global coverage).
+    collectors["worldbank"] = WorldBankProcurementCollector()
+
+    # Official U.S. federal opportunities API (requires public SAM.gov API key).
+    collectors["sam_gov"] = SAMGovCollector(api_key=settings.sam_gov_api_key)
 
     return collectors
 
